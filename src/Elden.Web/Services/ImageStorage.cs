@@ -1,8 +1,6 @@
 using Elden.Web.Helpers;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace Elden.Web.Services;
 
@@ -29,13 +27,19 @@ public class ImageStorageOptions
 
 /// <summary>
 /// Görselleri yerel diske yazar. Her yükleme dört WebP üretir: 96/480/1200 ve orijinal ölçü.
+/// Kod çözme, boyutlandırma ve WebP kodlama SkiaSharp (MIT) ile yapılır.
 /// S3 uyumlu bir depoya geçilecekse yalnızca bu sınıfın gövdesi değişir.
 /// </summary>
 public class ImageStorage(IOptions<ImageStorageOptions> options)
 {
+    private const int WebpQuality = 82;
+
     private readonly ImageStorageOptions _options = options.Value;
 
     private static readonly ImageSize[] Sizes = [ImageSize.Thumb, ImageSize.Card, ImageSize.Detail];
+
+    // Küçültmede doğrusal süzme + mipmap: türevler pürüzsüz kalır.
+    private static readonly SKSamplingOptions Sampling = new(SKFilterMode.Linear, SKMipmapMode.Linear);
 
     public async Task<StoredImage> SaveAsync(Stream content, string fileName, CancellationToken cancellationToken = default)
     {
@@ -53,36 +57,35 @@ public class ImageStorage(IOptions<ImageStorageOptions> options)
                 throw new InvalidOperationException("Dosya çok büyük.");
             }
 
-            buffer.Position = 0;
-
-        // Yalnızca gerçekten görsel olan dosyalar geçer — uzantıya güvenilmez.
-            using var image = await Image.LoadAsync(buffer, cancellationToken);
+            // Yalnızca gerçekten görsel olan dosyalar geçer — uzantıya güvenilmez.
+            using var image = SKBitmap.Decode(buffer.ToArray())
+                ?? throw new InvalidOperationException("Dosya bir görsel olarak okunamadı.");
 
             var directory = Path.GetDirectoryName(Path.Combine(_options.RootPath, key.Replace('/', Path.DirectorySeparatorChar)))!;
             Directory.CreateDirectory(directory);
 
-            var encoder = new WebpEncoder { Quality = 82 };
-
             foreach (var size in Sizes)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 var target = (int)size;
 
-            // Küçük görseli büyütme: kaynak zaten hedeften küçükse olduğu gibi yazılır.
-            // Aksi hâlde bulanık ve gereksiz büyük dosyalar üretilir.
+                // Küçük görseli büyütme: kaynak zaten hedeften küçükse olduğu gibi yazılır.
+                // Aksi hâlde bulanık ve gereksiz büyük dosyalar üretilir.
                 var needsResize = image.Width > target || image.Height > target;
 
-                using var variant = needsResize
-                    ? image.Clone(context => context.Resize(new ResizeOptions
-                    {
-                        Size = new Size(target, target),
-                        Mode = ResizeMode.Max
-                    }))
-                    : image.Clone(_ => { });
-
-                await variant.SaveAsync(PathFor(key, size), encoder, cancellationToken);
+                if (needsResize)
+                {
+                    using var variant = Resize(image, target);
+                    await WriteWebpAsync(variant, PathFor(key, size), cancellationToken);
+                }
+                else
+                {
+                    await WriteWebpAsync(image, PathFor(key, size), cancellationToken);
+                }
             }
 
-            await image.SaveAsync(PathFor(key, null), encoder, cancellationToken);
+            await WriteWebpAsync(image, PathFor(key, null), cancellationToken);
 
             return new StoredImage(key, image.Width, image.Height);
         }
@@ -111,6 +114,26 @@ public class ImageStorage(IOptions<ImageStorageOptions> options)
 
     public string GetUrl(string storageKey, ImageSize size) =>
         $"{_options.PublicPrefix}/{storageKey}-{(int)size}.webp";
+
+    /// <summary>En boy oranını koruyarak uzun kenarı <paramref name="target"/> piksele indirir.</summary>
+    private static SKBitmap Resize(SKBitmap source, int target)
+    {
+        var scale = Math.Min((double)target / source.Width, (double)target / source.Height);
+        var width = Math.Max(1, (int)Math.Round(source.Width * scale));
+        var height = Math.Max(1, (int)Math.Round(source.Height * scale));
+
+        return source.Resize(new SKImageInfo(width, height, source.ColorType, source.AlphaType), Sampling)
+            ?? throw new InvalidOperationException("Görsel boyutlandırılamadı.");
+    }
+
+    private static async Task WriteWebpAsync(SKBitmap bitmap, string path, CancellationToken cancellationToken)
+    {
+        using var data = bitmap.Encode(SKEncodedImageFormat.Webp, WebpQuality)
+            ?? throw new InvalidOperationException("Görsel WebP olarak kodlanamadı.");
+
+        await using var file = File.Create(path);
+        await file.WriteAsync(data.AsSpan().ToArray(), cancellationToken);
+    }
 
     private string PathFor(string key, ImageSize? size)
     {

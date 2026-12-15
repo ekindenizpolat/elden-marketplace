@@ -23,7 +23,7 @@ Developed as a team project during a software development internship (July–Aug
 | AI | Google Gemini API, Ollama (local alternative) |
 | Real time | SignalR |
 | Identity | ASP.NET Core Identity, Google login, e-mail two-factor codes (MailKit) |
-| Images | ImageSharp (four WebP sizes per upload) |
+| Images | SkiaSharp (four WebP sizes per upload) |
 | Frontend | Razor views, vanilla JavaScript, custom CSS design system, Phosphor icons |
 | Testing | xUnit (unit and SQL Server integration tests) |
 | CI | GitHub Actions with a SQL Server service container |
@@ -84,8 +84,6 @@ dotnet run --project src/Elden.Web
 See [`docs/development.md`](docs/development.md) for the full setup (Turkish collation, data import, local model).
 
 **About the data:** the listing data used during development is not included in this repository. The import tool (`tools/Elden.DataImport`) expects CSV files in `data/`. ERP codes in the configuration are placeholders, and the payment gateway is a mock.
-
-**Known issue:** the image library (SixLabors.ImageSharp 3.1.12) has two published security advisories ([GHSA-wmxv-xphr-5c9g](https://github.com/advisories/GHSA-wmxv-xphr-5c9g), [GHSA-v76p-62qx-wwq2](https://github.com/advisories/GHSA-v76p-62qx-wwq2)). The fixed 4.x release requires a Six Labors license key, so the project stays on 3.1.12 for now and lists these two advisories explicitly in `Directory.Build.props`; any new advisory still fails the build.
 
 ## Tests
 

@@ -13,9 +13,11 @@
   </ItemGroup>
 
   <ItemGroup Label="Görseller">
-    <!-- Six Labors Split License: yıllık geliri 1 M$ altındaki kuruluşlar için ücretsiz,
-         üstündekiler ticari lisans alır. README'nin önerdiği kütüphane. -->
-    <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />
+    <!-- SkiaSharp (MIT): kod çözme, boyutlandırma, WebP. ImageSharp 3.x'te yayımlanmış güvenlik
+         açıkları var ve düzeltilmiş 4.x sürümü derlemede lisans anahtarı istiyor; bu yüzden
+         SkiaSharp'a geçildi. Linux yerel kütüphanesi CI (ubuntu) için. -->
+    <PackageVersion Include="SkiaSharp" Version="3.119.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.0" />
   </ItemGroup>
 
   <ItemGroup Label="Identity">

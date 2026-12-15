@@ -15,7 +15,8 @@
     </PackageReference>
     <!-- Konum noktaları (geography) domain modelinde doğrudan kullanılıyor. -->
     <PackageReference Include="NetTopologySuite" />
-    <PackageReference Include="SixLabors.ImageSharp" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
 
   <ItemGroup>
