@@ -85,6 +85,8 @@ See [`docs/development.md`](docs/development.md) for the full setup (Turkish col
 
 **About the data:** the listing data used during development is not included in this repository. The import tool (`tools/Elden.DataImport`) expects CSV files in `data/`. ERP codes in the configuration are placeholders, and the payment gateway is a mock.
 
+**Known issue:** the image library (SixLabors.ImageSharp 3.1.12) has two published security advisories ([GHSA-wmxv-xphr-5c9g](https://github.com/advisories/GHSA-wmxv-xphr-5c9g), [GHSA-v76p-62qx-wwq2](https://github.com/advisories/GHSA-v76p-62qx-wwq2)). The fixed 4.x release requires a Six Labors license key, so the project stays on 3.1.12 for now and lists these two advisories explicitly in `Directory.Build.props`; any new advisory still fails the build.
+
 ## Tests
 
 ```bash

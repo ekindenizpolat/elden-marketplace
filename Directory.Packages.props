@@ -15,7 +15,7 @@
   <ItemGroup Label="Görseller">
     <!-- Six Labors Split License: yıllık geliri 1 M$ altındaki kuruluşlar için ücretsiz,
          üstündekiler ticari lisans alır. README'nin önerdiği kütüphane. -->
-    <PackageVersion Include="SixLabors.ImageSharp" Version="4.1.2" />
+    <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />
   </ItemGroup>
 
   <ItemGroup Label="Identity">

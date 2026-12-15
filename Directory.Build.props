@@ -11,4 +11,14 @@
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 
+  <!--
+    Known issue, accepted by the project owner: ImageSharp 3.1.12 has two published advisories.
+    The fixed release (4.x) requires a Six Labors license key at build time. Only these two
+    advisory IDs are listed, so any new advisory still fails the build.
+  -->
+  <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-wmxv-xphr-5c9g" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-v76p-62qx-wwq2" />
+  </ItemGroup>
+
 </Project>
