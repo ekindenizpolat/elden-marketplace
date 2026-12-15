@@ -1,0 +1,13 @@
+@model AvatarDto
+
+@* Fotoğraf yoksa baş harfler. Her iki hâl de aynı halkayı doldurur — sınıf çağırandan gelir.
+   Baş harfler fotoğraflı hâlde de taşınır: /profil'de fotoğraf kaldırılınca geri yazılır. *@
+@if (Model.Url is { } url)
+{
+    <img class="@Model.Class avatar-photo" src="@url" alt="" aria-hidden="true" loading="lazy"
+         data-initials="@Model.Initials" />
+}
+else
+{
+    <div class="@Model.Class" aria-hidden="true" data-initials="@Model.Initials">@Model.Initials</div>
+}

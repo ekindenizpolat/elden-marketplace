@@ -1,0 +1,55 @@
+@model Elden.Web.ViewModels.ResetCodeViewModel
+@{
+    ViewData["Title"] = "Giriş doğrulama";
+    Layout = "_AuthLayout";
+}
+
+@* İki adımlı girişin ikinci adımı — şifre doğrulandı, sıra e-postaya giden kodda. *@
+<div class="auth-center">
+    <div class="card auth-card auth-card-step">
+        <a class="btn btn-ghost auth-back" href="/giris">
+            <icon name="arrow-left" size="16" />
+            Geri
+        </a>
+
+        <div class="auth-step-icon">
+            <icon name="lock" size="20" />
+        </div>
+
+        <div class="auth-heading">
+            <h4>Giriş doğrulama</h4>
+            <p class="auth-sub">
+                Hesabında iki adımlı giriş açık. <strong>@Model.MaskedDestination</strong> adresine
+                gönderdiğimiz 6 haneli kodu gir.
+            </p>
+        </div>
+
+        <partial name="_AuthErrors" />
+
+        <form method="post" action="/giris/dogrula" class="auth-form" novalidate data-code-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Code" data-code-value value="@Model.Code" />
+
+            <div class="auth-code" data-code-inputs>
+                @for (var i = 0; i < 6; i++)
+                {
+                    <input class="input auth-code-box" type="text" inputmode="numeric" maxlength="1"
+                           autocomplete="@(i == 0 ? "one-time-code" : "off")"
+                           aria-label="@(i + 1). hane" />
+                }
+            </div>
+
+            <button class="btn btn-primary btn-block auth-submit" type="submit">Giriş yap</button>
+        </form>
+
+        <div class="auth-foot">
+            Kod gelmedi mi?
+            <form method="post" action="/giris/dogrula/yeniden" class="auth-resend-form">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="auth-resend" data-resend data-seconds="@Model.ResendInSeconds">
+                    Yeniden gönder
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

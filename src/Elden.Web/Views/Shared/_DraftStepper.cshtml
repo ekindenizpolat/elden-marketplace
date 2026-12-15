@@ -1,0 +1,36 @@
+@model int
+@{
+    // 1f üst göstergesi: tamamlanan adım dolu daire + tik, bulunulan adım konturlu, sonrası sönük.
+    var steps = new[] { "Fotoğraflar", "Detaylar", "Fiyat & konum" };
+
+    // Düzenleme modunda adım bağlantıları hedef ilanı taşır (görünümler ViewData'ya koyar).
+    var suffix = ViewData["IlanEditId"] is Guid editId ? $"?ilan={editId}" : "";
+    var links = new[] { $"/ilan-ver{suffix}", $"/ilan-ver/detaylar{suffix}", $"/ilan-ver/fiyat{suffix}" };
+}
+
+<div class="draft-steps">
+    @for (var i = 0; i < steps.Length; i++)
+    {
+        var number = i + 1;
+        var state = number < Model ? "done" : number == Model ? "current" : "todo";
+
+        if (i > 0)
+        {
+            <span class="draft-steps-line"></span>
+        }
+
+        <a class="draft-step" data-state="@state" href="@links[i]">
+            <span class="draft-step-dot">
+                @if (state == "done")
+                {
+                    <icon name="check" size="11" />
+                }
+                else
+                {
+                    @number
+                }
+            </span>
+            @steps[i]
+        </a>
+    }
+</div>

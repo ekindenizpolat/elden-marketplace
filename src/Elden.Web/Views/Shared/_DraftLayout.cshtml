@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Pazarla</title>
+    <link rel="preload" href="~/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nocturne.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/create.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/feedback.css" asp-append-version="true" />
+</head>
+@{
+    var isEditing = ViewData["IlanEditId"] is Guid;
+}
+<body data-authenticated="true">
+    @* Fotoğraf uçları form dışından çağrılıyor; belirteç sayfada hazır dursun. *@
+    @Html.AntiForgeryToken()
+    @* 1f üst çubuğu: marka, taslak kaydet ve çıkış. Arama kutusu yok. *@
+    <nav class="app-nav draft-nav">
+        <a class="nav-brand" href="/" aria-label="Pazarla ana sayfa">
+            <img class="brand-mark" src="~/images/pazarla-mark.png" alt="" />
+            <span class="brand-name">Pazarla</span>
+        </a>
+        <button class="btn btn-ghost" type="button" data-save-draft
+                data-save-draft-redirect="@(isEditing ? "/ilanlarim" : "/ilanlarim?durum=taslak")">
+            Taslağı kaydet
+        </button>
+        @if (!isEditing)
+        {
+            <button class="btn btn-ghost draft-delete-button" type="button" data-delete-draft>Taslağı sil</button>
+        }
+        <a class="btn btn-icon btn-secondary" href="/" aria-label="Akıştan çık">
+            <icon name="x" size="18" />
+        </a>
+    </nav>
+
+    @RenderBody()
+
+    @if (!isEditing)
+    {
+        <dialog class="dialog draft-delete-dialog" data-delete-draft-dialog aria-labelledby="taslak-sil-baslik">
+            <p class="dialog-title" id="taslak-sil-baslik">Taslak silinsin mi?</p>
+            <p class="dialog-body">
+                Eklediğin bilgiler ve fotoğraflar kalıcı olarak silinecek. Bu işlem geri alınamaz.
+            </p>
+            <div class="dialog-actions">
+                <button class="btn btn-secondary" type="button" data-delete-draft-cancel>Vazgeç</button>
+                <button class="btn btn-primary draft-delete-confirm" type="button" data-delete-draft-confirm>
+                    Taslağı sil
+                </button>
+            </div>
+        </dialog>
+    }
+
+    <script src="~/js/create.js" asp-append-version="true"></script>
+    <script src="~/js/feedback.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,175 @@
+@model HomePageDto
+@{
+    ViewData["Title"] = "Pazarla — ikinci el pazaryeri";
+
+    // Kutucuk ikonu kök kategori slug'ından seçilir; sprite'taki mevcut ikonlar kullanılır.
+    string TileIcon(string slug) => slug switch
+    {
+        CategorySlugs.Cars => "car",
+        CategorySlugs.Phones => "device-mobile",
+        CategorySlugs.Computers => "laptop",
+        CategorySlugs.DesktopComputers => "desktop",
+        CategorySlugs.LaptopComputers => "laptop",
+        CategorySlugs.ComputerComponents => "cpu",
+        CategorySlugs.Electronics => "dots-three-outline",
+        CategorySlugs.IPhones => "apple-logo",
+        CategorySlugs.AndroidPhones => "android-logo",
+        _ => "dots-three-outline"
+    };
+
+    string? ParentSlug(string slug) => slug.LastIndexOf('/') is var separator && separator >= 0
+        ? slug[..separator]
+        : null;
+
+    var menuRoots = Model.Categories
+        .Where(category => category.Slug is CategorySlugs.Cars or CategorySlugs.Electronics)
+        .ToList();
+    List<HomeCategoryTile> MenuChildren(string slug) => Model.Categories
+        .Where(category => ParentSlug(category.Slug) == slug)
+        .ToList();
+
+    // "Hepsini gör" aynı konumla aramaya gider — şeritte görülen daralma orada da geçerli.
+    var nearbyUrl = SearchUrl.Build(new SearchViewModel
+    {
+        Locations = Model.Location.IsEmpty ? [] : [Model.Location]
+    });
+}
+
+<partial name="_Nav" model="@("")" />
+
+<nav class="home-category-section" aria-label="Kategoriler">
+    <div class="home-all-categories">
+        <button class="home-all-trigger" type="button" aria-haspopup="true">
+            <icon name="squares-four" size="20" />
+            <span>Tüm kategoriler</span>
+            <icon name="arrow-down" size="15" class="home-all-caret" />
+        </button>
+        <div class="home-category-menu">
+            <a class="home-category-menu-all" href="/ara">Tüm ilanları gör</a>
+            @foreach (var category in menuRoots)
+            {
+                var children = MenuChildren(category.Slug);
+                <div class="home-category-menu-item">
+                    <a href="/ara?kategori=@category.Slug" aria-haspopup="@(children.Count > 0 ? "true" : null)">
+                        <span class="home-category-menu-icon"><icon name="@TileIcon(category.Slug)" size="20" /></span>
+                        <span class="home-category-menu-copy">
+                            <strong>@category.Name</strong>
+                            <small>@Turkish.Number(category.ListingCount) ilan</small>
+                        </span>
+                        @if (children.Count > 0)
+                        {
+                            <icon name="caret-right" size="15" class="home-category-menu-arrow" />
+                        }
+                    </a>
+
+                    @if (children.Count > 0)
+                    {
+                        <div class="home-category-submenu">
+                            @foreach (var child in children)
+                            {
+                                var grandchildren = MenuChildren(child.Slug);
+                                <div class="home-category-menu-item">
+                                    <a href="/ara?kategori=@child.Slug" aria-haspopup="@(grandchildren.Count > 0 ? "true" : null)">
+                                        <span class="home-category-menu-icon"><icon name="@TileIcon(child.Slug)" size="20" /></span>
+                                        <span class="home-category-menu-copy">
+                                            <strong>@child.Name</strong>
+                                            <small>@Turkish.Number(child.ListingCount) ilan</small>
+                                        </span>
+                                        @if (grandchildren.Count > 0)
+                                        {
+                                            <icon name="caret-right" size="15" class="home-category-menu-arrow" />
+                                        }
+                                    </a>
+
+                                    @if (grandchildren.Count > 0)
+                                    {
+                                        <div class="home-category-submenu">
+                                            @foreach (var grandchild in grandchildren)
+                                            {
+                                                <div class="home-category-menu-item">
+                                                    <a href="/ara?kategori=@grandchild.Slug">
+                                                        <span class="home-category-menu-icon"><icon name="@TileIcon(grandchild.Slug)" size="20" /></span>
+                                                        <span class="home-category-menu-copy">
+                                                            <strong>@grandchild.Name</strong>
+                                                            <small>@Turkish.Number(grandchild.ListingCount) ilan</small>
+                                                        </span>
+                                                    </a>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="home-popular-categories" aria-label="Popüler kategoriler">
+        @foreach (var category in Model.PopularCategories)
+        {
+            <a href="/ara?kategori=@category.Slug">@category.Name</a>
+        }
+    </div>
+</nav>
+
+@if (Model.Location.IsEmpty)
+{
+    @* Konum seçilmeden "yakınında" diye bir şey yok; sabit bir merkezden ölçmek yerine
+       seçim istenir. Seçici nav'da duruyor, çağrı oraya yönlendirir. *@
+    <div class="home-location-prompt">
+        <icon name="map-pin" size="20" />
+        <div>
+            <strong>Konumunu seç</strong>
+            <p>İlini seçersen yakınındaki ilanları burada gösteririz.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="home-strip-head">
+        <h3>Yakınında</h3>
+        <span class="home-strip-note">@Model.Location.Label</span>
+        <a class="home-strip-more" href="@nearbyUrl">Hepsini gör →</a>
+    </div>
+
+    @if (Model.Nearby.Count > 0)
+    {
+        <div class="g4 home-strip">
+            @foreach (var item in Model.Nearby)
+            {
+                <partial name="_ListingCard" model="item" />
+            }
+        </div>
+    }
+    else
+    {
+        <p class="home-strip-empty">
+            @Model.Location.Label için henüz ilan yok. Aşağıdaki yeni ilanlara göz atabilirsin.
+        </p>
+    }
+}
+
+<div class="home-strip-head">
+    <h3>Yeni eklenenler</h3>
+    <a class="home-strip-more" href="/ara">Hepsini gör →</a>
+</div>
+<div class="g4 home-strip home-strip-last">
+    @foreach (var item in Model.Newest)
+    {
+        <partial name="_ListingCard" model="item" />
+    }
+</div>
+
+<div class="home-cta">
+    <div>
+        <h4>Bir şeyin mi fazla geldi?</h4>
+        <p>Fotoğrafını çek, fiyatını yaz, 40 saniyede yayında. Ücretsiz.</p>
+    </div>
+    <a class="btn btn-primary" href="/ilan-ver">
+        <icon name="camera" size="16" />
+        Hemen ilan ver
+    </a>
+</div>

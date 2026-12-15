@@ -1,0 +1,285 @@
+@model AdminErpViewModel
+@{
+    ViewData["Title"] = "ERP";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">ENTEGRASYON</span>
+        <h1>ERP ucu</h1>
+        <p>
+            Satılan hizmetin faturası ERP'ye gider. Bu ekran gönderilecek paketin biçimini,
+            bekleyen kuyruğu ve uca giden sabitleri gösterir — uç bağlanmadan da denenebilsin.
+        </p>
+    </div>
+    <form method="post" action="/admin/erp/kuyruk">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-primary" type="submit">
+            Kuyruğu şimdi işle
+            <icon name="paper-plane-tilt" size="17" />
+        </button>
+    </form>
+</header>
+
+<section class="admin-stat-grid" aria-label="ERP durumu">
+    <article class="admin-stat admin-stat-primary">
+        <div class="admin-stat-icon"><icon name="paper-plane-tilt" size="22" /></div>
+        <span>Kuyrukta bekleyen fatura</span>
+        <strong>@Turkish.Number(Model.Status.PendingInvoices)</strong>
+        <small>
+            @if (Model.Status.OldestPendingAt is { } oldest)
+            {
+                @($"En eskisi {Turkish.RelativeTime(oldest)}")
+            }
+            else
+            {
+                @("Kuyruk boş")
+            }
+        </small>
+    </article>
+    <article class="admin-stat">
+        <div class="admin-stat-icon"><icon name="check" size="22" /></div>
+        <span>Gönderilen fatura</span>
+        <strong>@Turkish.Number(Model.Status.SentInvoices)</strong>
+        <small>ERP'ye ulaşmış paketler</small>
+    </article>
+    <article class="admin-stat">
+        <div class="admin-stat-icon"><icon name="user" size="22" /></div>
+        <span>Cari kartı</span>
+        <strong>@Turkish.Number(Model.Status.TotalAccounts)</strong>
+        <small>@Turkish.Number(Model.Status.PendingAccounts) tanesi ERP'de açılmayı bekliyor</small>
+    </article>
+    <article class="admin-stat">
+        <div class="admin-stat-icon"><icon name="wifi-high" size="22" /></div>
+        <span>Uç durumu</span>
+        <strong>@(Model.Status.ClientAvailable ? "Cevap veriyor" : "Bağlı değil")</strong>
+        <small>@Model.Status.ClientName</small>
+    </article>
+</section>
+
+@if (Model.Status.SimulateSuccess)
+{
+    <p class="admin-note admin-note-warning">
+        <icon name="lightbulb" size="16" />
+        <span>
+            <strong>Benzetim açık.</strong> Cari ve faturalar gerçekten gönderilmeden
+            "gönderildi" işaretleniyor; akışın tamamı bu sayede denenebiliyor.
+            Üretimde <code>Erp:SimulateSuccess</code> false olmalı — açık kalırsa kuyruk
+            sessizce boşalır ve gönderilmemiş faturalar gönderilmiş görünür.
+        </span>
+    </p>
+}
+else
+{
+    <p class="admin-note">
+        <icon name="lightbulb" size="16" />
+        <span>
+            Uç bağlı değil: <code>IErpClient</code> yerinde günlükleyen istemci duruyor, paketler
+            yalnızca kaydediliyor. Akışın sonunu denemek için
+            <code>Erp:SimulateSuccess</code> anahtarını açabilirsin — gönderim taklit edilir,
+            cari ve fatura gönderilmiş sayılır.
+        </span>
+    </p>
+}
+
+<div class="admin-split-grid">
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>Gönderilen ayarlar</h2>
+                <p>Kodlar ERP tarafında tanımlı; <code>appsettings.json</code> → <code>Erp</code> bölümünden değişir.</p>
+            </div>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Anahtar</th>
+                        <th>Karşılığı</th>
+                        <th>Değer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var field in Model.Settings)
+                    {
+                        <tr>
+                            <td><code>@field.Key</code></td>
+                            <td class="admin-cell-wrap">@field.Label</td>
+                            <td><strong>@field.Value</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>Paket biçimi</h2>
+                <p>Örnek kayıttan üretildi — gerçek müşteri bilgisi içermez.</p>
+            </div>
+        </div>
+        <div class="admin-payload">
+            <h3>1. Cari kartı <small>fatura kesilmeden önce açılır</small></h3>
+            <pre><code>@Model.SampleAccountJson</code></pre>
+            <h3>2. Satış faturası <small>hesap koduyla bağlanır</small></h3>
+            <pre><code>@Model.SampleInvoiceJson</code></pre>
+            <p class="admin-note">
+                <icon name="lightbulb" size="16" />
+                <span>
+                    <code>BFiyat</code> KDV <strong>hariç</strong> birim fiyattır; <code>Kdv</code>
+                    tutar değil <strong>orandır</strong> (20). Miktar daima 1 — hizmet kalemi
+                    tek satırda geçer. Ek ilan hakkı ayrı stok koduyla gider.
+                </span>
+            </p>
+        </div>
+    </section>
+</div>
+
+<section class="admin-panel admin-panel-spaced">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Fatura kuyruğu</h2>
+            <p>Bekleyenler üstte. Satırı açınca o siparişin gerçek paketi görünür.</p>
+        </div>
+    </div>
+    @if (Model.Queue.Count == 0)
+    {
+        <div class="admin-empty">
+            <icon name="paper-plane-tilt" size="28" />
+            <strong>Kuyrukta fatura yok</strong>
+            <span>Bir hizmet satın alındığında paket burada belirir.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Sipariş</th>
+                        <th>Cari</th>
+                        <th>Hesap kodu</th>
+                        <th>Tutar</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th><span class="visually-hidden">İşlem</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Queue)
+                    {
+                        <tr>
+                            <td>
+                                <span class="admin-listing-title">@row.Number</span>
+                                <span class="admin-listing-no">@row.OrderId</span>
+                            </td>
+                            <td>
+                                <span class="admin-listing-title">@row.LegalName</span>
+                                <span class="admin-listing-no">@row.TaxNumber</span>
+                            </td>
+                            <td><code>@(row.AccountCode ?? "—")</code></td>
+                            <td><strong>@Turkish.MoneyExact(row.Total)</strong></td>
+                            <td>@row.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (row.Pending)
+                                {
+                                    <span class="admin-status is-pending">Bekliyor</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-status is-collected">
+                                        @row.SentAt!.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.Pending)
+                                {
+                                    <form method="post" action="/admin/erp/kuyruk">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="orderId" value="@row.OrderId" />
+                                        <button class="btn btn-secondary admin-collect" type="submit">Gönder</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                        <tr class="admin-row-detail">
+                            <td colspan="7">
+                                <details>
+                                    <summary>@row.Number paketi</summary>
+                                    <pre><code>@row.PayloadJson</code></pre>
+                                </details>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="admin-panel admin-panel-spaced">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Cari kartları</h2>
+            <p>Kodu biz üretiyoruz: önek + veritabanı dizisinden gelen sıra numarası. Numara başına tek kart.</p>
+        </div>
+    </div>
+    @if (Model.Accounts.Count == 0)
+    {
+        <div class="admin-empty">
+            <icon name="user" size="28" />
+            <strong>Henüz cari kartı yok</strong>
+            <span>İlk satın almada fatura kimliğinden bir kart açılır.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Hesap kodu</th>
+                        <th>Cari adı</th>
+                        <th>VKN / TCKN</th>
+                        <th>Oluşturuldu</th>
+                        <th>ERP'de açıldı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <tr>
+                            <td><code>@account.AccountCode</code></td>
+                            <td>@account.LegalName</td>
+                            <td>@account.TaxNumber</td>
+                            <td>@account.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (account.Pending)
+                                {
+                                    <span class="admin-status is-pending">Bekliyor</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-status is-collected">
+                                        @account.SentAt!.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <p class="admin-note">
+        <icon name="lock-key-open" size="16" />
+        <span>
+            Bu ekranda TCKN/VKN ve açık adres görünür (KVKK: fatura kimliği). Paylaşırken
+            ekran görüntüsü değil, yukarıdaki örnek paketi kullan.
+        </span>
+    </p>
+</section>

@@ -1,0 +1,74 @@
+@model SupportListViewModel
+@{
+    ViewData["Title"] = "Destek";
+
+    string StateCss(TicketStatus status) => status switch
+    {
+        TicketStatus.Acik => "tag-accent",
+        TicketStatus.Yanitlandi => "tag-neutral",
+        _ => "tag-outline"
+    };
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels">
+            <div class="fav-head">
+                <h3>Destek</h3>
+                @if (Model.OpenCount > 0)
+                {
+                    <span class="fav-count">@Turkish.Number(Model.OpenCount) açık talep</span>
+                }
+            </div>
+
+            <partial name="_Flash" />
+
+            <div class="support-intro">
+                <p class="profile-hint">
+                    Bir sorun mu var? Talep aç, yönetim ekibi sana buradan yazsın. Başka bir
+                    kullanıcıyı ya da ilanı bildirmek istiyorsan ilgili sayfadaki “Şikayet et”
+                    bağlantısını kullan.
+                </p>
+                <a class="btn btn-primary" href="/destek/yeni">
+                    <icon name="plus" size="16" />
+                    Yeni talep
+                </a>
+            </div>
+
+            @if (Model.Tickets.Count == 0)
+            {
+                <p class="results-empty">Henüz destek talebin yok.</p>
+            }
+            else
+            {
+                <ul class="ticket-list">
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <li class="ticket-item">
+                            <a class="ticket-link" href="/destek/@ticket.Id">
+                                <span class="ticket-main">
+                                    <span class="ticket-title">@ticket.Subject</span>
+                                    <span class="ticket-meta">
+                                        @ticket.Number · @Turkish.Topic(ticket.Topic) ·
+                                        @Turkish.RelativeTime(ticket.LastMessageAt)
+                                    </span>
+                                </span>
+                                <span class="ticket-side">
+                                    @if (ticket.UnreadReplies > 0)
+                                    {
+                                        <span class="tag tag-accent">@Turkish.Number(ticket.UnreadReplies) yeni yanıt</span>
+                                    }
+                                    <span class="tag @StateCss(ticket.Status)">@Turkish.TicketState(ticket.Status)</span>
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</main>

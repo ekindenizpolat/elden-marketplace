@@ -1,0 +1,50 @@
+@model Elden.Web.ViewModels.NewPasswordViewModel
+@{
+    ViewData["Title"] = "Yeni şifreni belirle";
+    Layout = "_AuthLayout";
+}
+
+@* 2c, 3. adım. *@
+<div class="auth-center">
+    <div class="card auth-card auth-card-step">
+        <div class="auth-step-icon">
+            <icon name="lock-key-open" size="20" />
+        </div>
+
+        <div class="auth-heading">
+            <h4>Yeni şifreni belirle</h4>
+            <p class="auth-sub">Eskisini unut gitsin. Bu cihaz dışındaki oturumlar kapatılacak.</p>
+        </div>
+
+        <partial name="_AuthErrors" />
+
+        <form method="post" action="/sifre-sifirla/yeni" class="auth-form" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div class="field">
+                <label for="password">Yeni şifre</label>
+                <div class="auth-password">
+                    <input class="input auth-input" id="password" name="Password" type="password"
+                           autocomplete="new-password" data-password data-strength-source autofocus />
+                    <button type="button" class="auth-eye" data-password-toggle aria-label="Şifreyi göster">
+                        <icon name="eye" size="18" />
+                    </button>
+                </div>
+
+                <div class="auth-strength" data-strength-meter aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+
+                <p class="auth-hint" data-strength-text></p>
+            </div>
+
+            <div class="field">
+                <label for="passwordConfirm">Yeni şifre (tekrar)</label>
+                <input class="input auth-input" id="passwordConfirm" name="PasswordConfirm" type="password"
+                       autocomplete="new-password" />
+            </div>
+
+            <button class="btn btn-primary btn-block auth-submit" type="submit">Şifreyi güncelle ve giriş yap</button>
+        </form>
+    </div>
+</div>

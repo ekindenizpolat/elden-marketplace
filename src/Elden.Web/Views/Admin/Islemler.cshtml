@@ -1,0 +1,72 @@
+@model IReadOnlyList<AdminActionRow>
+@{
+    ViewData["Title"] = "İşlem defteri";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">DENETİM</span>
+        <h1>İşlem defteri</h1>
+        <p>
+            Yönetimin kullanıcı hesaplarına ve ilanlara dokunan her kararı. Kayıt silinmez:
+            bir kararın kimin tarafından, ne zaman ve niçin verildiği sonradan sorulur.
+        </p>
+    </div>
+</header>
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Son işlemler</h2>
+            <p>En yeniden eskiye.</p>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="admin-empty">
+            <strong>Henüz işlem yok</strong>
+            <span>Şikayet kararları, ilan kaldırmaları ve askılar burada birikir.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>İşlem</th>
+                        <th>Kullanıcı</th>
+                        <th>İlan</th>
+                        <th>Not</th>
+                        <th>Yönetici</th>
+                        <th>Tarih</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var action in Model)
+                    {
+                        <tr>
+                            <td>@Turkish.ModerationAction(action.Kind)</td>
+                            <td>
+                                @if (action.UserId is { } userId)
+                                {
+                                    <a class="admin-listing-title" href="/admin/kullanicilar/@userId">@action.UserName</a>
+                                }
+                                else
+                                {
+                                    <small>—</small>
+                                }
+                            </td>
+                            <td class="admin-cell-wrap"><small>@(action.ListingTitle ?? "—")</small></td>
+                            <td class="admin-cell-wrap"><small>@(action.Note ?? "—")</small></td>
+                            <td>@action.Admin</td>
+                            <td>@action.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

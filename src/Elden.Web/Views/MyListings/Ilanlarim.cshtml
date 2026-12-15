@@ -1,0 +1,199 @@
+@model MyListingsResult
+@{
+    ViewData["Title"] = "İlanlarım";
+
+    var tabs = new (ListingStatus Status, string Slug, string Label)[]
+    {
+        (ListingStatus.Yayinda, "yayinda", "Yayında"),
+        (ListingStatus.Taslak, "taslak", "Taslaklar"),
+        (ListingStatus.Satildi, "satildi", "Satıldı"),
+        (ListingStatus.SuresiDoldu, "suresi-doldu", "Süresi doldu"),
+        (ListingStatus.Reddedildi, "reddedildi", "Kaldırıldı")
+    };
+
+    var currentSlug = tabs.First(t => t.Status == Model.Tab).Slug;
+
+    string RowTime(MyListingRowDto row) => row.Status switch
+    {
+        ListingStatus.Yayinda => $"{Turkish.RelativeTime(row.BumpedAt ?? row.PublishedAt ?? row.CreatedAt)} yayında",
+        ListingStatus.Taslak => $"{Turkish.RelativeTime(row.CreatedAt)} oluşturuldu",
+        ListingStatus.Satildi => $"{Turkish.RelativeTime(row.SoldAt ?? row.CreatedAt)} satıldı",
+        ListingStatus.Reddedildi => "yönetim tarafından kaldırıldı",
+        _ => "yayında değil"
+    };
+
+    (string Css, string Label) RowTag(ListingStatus status) => status switch
+    {
+        ListingStatus.Yayinda => ("tag-accent", "Yayında"),
+        ListingStatus.Taslak => ("tag-neutral", "Taslak"),
+        ListingStatus.Satildi => ("tag-neutral", "Satıldı"),
+        ListingStatus.Reddedildi => ("tag-outline", "Kaldırıldı"),
+        _ => ("tag-outline", "Süresi doldu")
+    };
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels">
+    <div class="fav-head">
+        <h3>İlanlarım</h3>
+        @if (Model.TotalViews > 0 || Model.TotalMessages > 0)
+        {
+            <span class="fav-count">
+                toplam @Turkish.Number(Model.TotalViews) görüntülenme, @Turkish.Number(Model.TotalMessages) mesaj
+            </span>
+        }
+    </div>
+
+    <partial name="_Flash" />
+
+    <nav class="ml-tabs" aria-label="İlan durumu">
+        @foreach (var tab in tabs)
+        {
+            var count = Model.Counts.GetValueOrDefault(tab.Status);
+            <a class="ml-tab" href="/ilanlarim?durum=@tab.Slug"
+               aria-current="@(tab.Status == Model.Tab ? "page" : null)">
+                @tab.Label (@Turkish.Number(count))
+            </a>
+        }
+    </nav>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="results-empty">
+            @(Model.Tab switch
+            {
+                ListingStatus.Yayinda => "Yayında ilanın yok. Satmak istediğin bir şey varsa hemen ilan ver!",
+                ListingStatus.Taslak => "Yarım kalmış taslağın yok.",
+                ListingStatus.Satildi => "Henüz satılmış ilanın yok.",
+                ListingStatus.Reddedildi => "Yönetimin kaldırdığı ilanın yok.",
+                _ => "Süresi dolmuş ilanın yok."
+            })
+        </p>
+    }
+    else
+    {
+        <div class="ml-scroll">
+        <table class="table ml-table">
+            <thead>
+                <tr>
+                    <th>İlan</th>
+                    <th>Fiyat</th>
+                    <th>Görüntülenme</th>
+                    <th>Mesaj</th>
+                    <th>Durum</th>
+                    <th><span class="visually-hidden">Aksiyonlar</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var title = string.IsNullOrWhiteSpace(row.Title) ? "Başlıksız taslak" : row.Title;
+                    var url = row.Status == ListingStatus.Taslak ? $"/ilan-ver?ilan={row.Id}" : $"/ilan/{row.Slug}-{row.Id}";
+                    var tag = RowTag(row.Status);
+
+                    <tr>
+                        <td>
+                            <div class="ml-listing">
+                                @if (row.CoverUrl is { } cover)
+                                {
+                                    <img class="ml-thumb" src="@cover" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="ph-img ml-thumb">foto</div>
+                                }
+                                <div>
+                                    <a class="ml-title" href="@url">@title</a>
+                                    <div class="ml-sub">@RowTime(row)</div>
+                                    @* Satın alınan öne çıkarmanın karşılığı burada görünür:
+                                       satıcı ne aldığını ve ne zamana kadar sürdüğünü bilsin. *@
+                                    @if (row.FeaturedUntil is { } until && until > DateTime.UtcNow)
+                                    {
+                                        <span class="tag tag-accent ml-featured">
+                                            <icon name="star-fill" size="10" />
+                                            Öne çıkarıldı · @Turkish.TimeRemaining(until)
+                                        </span>
+                                    }
+                                    @* Kaldırma gerekçesi satırın içinde durur: satıcı ne olduğunu
+                                       başka bir ekrana gitmeden okusun, düzeltip destek talebi açsın. *@
+                                    @if (row.Status == ListingStatus.Reddedildi && row.ModerationNote is { Length: > 0 } note)
+                                    {
+                                        <div class="ml-moderation">
+                                            <icon name="eye-slash" size="14" />
+                                            <span>@note</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td>@(row.Price > 0 ? Turkish.Money(row.Price) : "—")</td>
+                        <td>@Turkish.Number(row.ViewCount)</td>
+                        <td>@Turkish.Number(row.MessageCount)</td>
+                        <td><span class="tag @tag.Css">@tag.Label</span></td>
+                        <td>
+                            @* Taslak kendi akışına döner; diğer üç durum aynı menüyü paylaşır —
+                               düzenleme her durumda açıktır, sekmeye özel aksiyonlar altına eklenir. *@
+                            @if (row.Status == ListingStatus.Taslak)
+                            {
+                                <a class="btn btn-secondary" href="/ilan-ver?ilan=@row.Id">Devam et</a>
+                            }
+                            else
+                            {
+                                <details class="ml-menu">
+                                    <summary class="btn btn-icon btn-secondary" aria-label="@title için aksiyonlar">
+                                        <icon name="dots-three" size="18" />
+                                    </summary>
+                                    <div class="ml-menu-list">
+                                        <a class="ml-menu-item" href="/ilan-ver/detaylar?ilan=@row.Id">Düzenle</a>
+                                        @if (row.Status == ListingStatus.Yayinda)
+                                        {
+                                            @* Öne çıkarma artık ücretli bir hizmet: doğrudan
+                                               uygulamak yerine paket seçimine gidilir. *@
+                                            <a class="ml-menu-item" href="/ilanlarim/@row.Id/hizmetler">Öne çıkar</a>
+                                            <form method="post" action="/ilanlarim/@row.Id/satildi">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="durum" value="@currentSlug" />
+                                                <button class="ml-menu-item" type="submit">Satıldı işaretle</button>
+                                            </form>
+                                            <form method="post" action="/ilanlarim/@row.Id/kaldir">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="durum" value="@currentSlug" />
+                                                <button class="ml-menu-item" type="submit">Yayından kaldır</button>
+                                            </form>
+                                        }
+                                        else if (row.Status == ListingStatus.Reddedildi)
+                                        {
+                                            @* Kaldırılan ilanı satıcı kendi başına yayına döndüremez —
+                                               kararı veren yönetim, itiraz da destek talebiyle olur. *@
+                                            <a class="ml-menu-item" href="/destek/yeni?ilan=@row.Id">Karara itiraz et</a>
+                                        }
+                                        else
+                                        {
+                                            @* Satılmışın tek durum değişikliği budur — düzenleme onu
+                                               yayına döndürmez, satış kaydı yalnızca burada düşer. *@
+                                            <form method="post" action="/ilanlarim/@row.Id/yayinla">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="durum" value="@currentSlug" />
+                                                <button class="ml-menu-item" type="submit">
+                                                    @(row.Status == ListingStatus.Satildi ? "Tekrar yayına al" : "Tekrar yayınla")
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+        </div>
+    </div>
+</main>

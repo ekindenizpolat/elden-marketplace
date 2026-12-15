@@ -1,0 +1,95 @@
+@model AdminRevenueViewModel
+@{
+    ViewData["Title"] = "Gelir";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">FİNANS</span>
+        <h1>Hizmet geliri</h1>
+        <p>Öne çıkarma ve ek ilan hakkı satışından kasaya giren tutar.</p>
+    </div>
+</header>
+
+<section class="admin-revenue-hero">
+    <div>
+        <span>Toplam tahsilat (KDV dahil)</span>
+        <strong>@Turkish.MoneyExact(Model.Totals.Gross)</strong>
+        <p>
+            Bunun @Turkish.MoneyExact(Model.Totals.Vat) kadarı KDV — platformda kalan tutar
+            @Turkish.MoneyExact(Model.Totals.Net).
+        </p>
+    </div>
+    <div class="admin-revenue-split">
+        <article>
+            <span>Öne çıkarma</span>
+            <strong>@Turkish.MoneyExact(Model.Split.PromotionGross)</strong>
+            <small>@Turkish.Percent(Model.Split.PromotionShare)</small>
+        </article>
+        <article>
+            <span>Ek ilan hakkı</span>
+            <strong>@Turkish.MoneyExact(Model.Split.AllowanceGross)</strong>
+            <small>@Turkish.Percent(Model.Split.AllowanceShare)</small>
+        </article>
+    </div>
+</section>
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Hizmet başına gelir</h2>
+            <p>Pay, toplam tahsilat içindeki orandır.</p>
+        </div>
+    </div>
+    <partial name="_AdminProductRevenue" model="Model.ByProduct" />
+</section>
+
+<section class="admin-panel admin-panel-spaced">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Aylara göre</h2>
+            <p>Ödemenin alındığı aya yazılır; çubuklar en iyi aya göre ölçeklidir.</p>
+        </div>
+    </div>
+    @if (Model.Months.Count == 0)
+    {
+        <div class="admin-empty">
+            <icon name="trend-up" size="28" />
+            <strong>Henüz tahsilat yok</strong>
+            <span>İlk hizmet satışından sonra aylık gelir burada birikecek.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Ay</th>
+                        <th>Sipariş</th>
+                        <th>KDV hariç</th>
+                        <th>Tahsilat</th>
+                        <th>Seyir</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var month in Model.Months)
+                    {
+                        <tr>
+                            <td><span class="admin-listing-title">@month.Label</span></td>
+                            <td>@Turkish.Number(month.OrderCount)</td>
+                            <td>@Turkish.MoneyExact(month.Net)</td>
+                            <td><strong>@Turkish.MoneyExact(month.Gross)</strong></td>
+                            <td>
+                                <div class="admin-bar" role="img" aria-label="En iyi ayın @Turkish.Percent(month.Share) kadarı">
+                                    <span style="width: @month.Share.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,49 @@
+@model ListingCardDto
+
+@{
+    var url = $"/ilan/{Model.Slug}-{Model.Id}";
+    var place = Model.DistanceKm is { } km
+        ? $"{Model.District} · {Turkish.Distance(km)}"
+        : $"{Model.District}, {Model.City}";
+
+    // Oturumdaki kullanıcının favorileri — kalp dolu çizilir. Controller ViewData'ya koyar.
+    var favorited = ViewData["FavoriteIds"] is IReadOnlySet<Guid> favorites && favorites.Contains(Model.Id);
+}
+
+<article class="card elev-sm lc">
+    <div class="lc-media">
+        @if (Model.CoverUrl is { } cover)
+        {
+            <img class="lc-cover" src="@cover" alt="" loading="lazy" />
+        }
+        else
+        {
+            @* İçe aktarılan ilanların gerçek görseli yok — çizgili yer tutucu kalır. *@
+            <div class="ph-img">ürün foto</div>
+        }
+        @if (Model.IsFeatured)
+        {
+            @* Satın alınmış öne çıkarma: kullanıcı ödediği şeyin karşılığını görsün. *@
+            <span class="lc-featured">
+                @* Sprite'ta düz "star" yok, dolu hâli var — CDN'e gidilmiyor. *@
+                <icon name="star-fill" size="11" />
+                Öne çıkan
+            </span>
+        }
+        @* Kalp ayrı düğme — kart bağlantısının içine gömülmez. *@
+        @* data-favorited hep yazılır ("true"/"false") — Razor null'u boş atribüt basar, o da "işaretli" okunur. *@
+        <button type="button" class="fav" data-favorite="@Model.Id" data-favorited="@(favorited ? "true" : "false")"
+                aria-label="@Model.Title @(favorited ? "ilanını favorilerden çıkar" : "ilanını favorilere ekle")"
+                aria-pressed="@(favorited ? "true" : "false")">
+            <icon name="@(favorited ? "heart-fill" : "heart")" size="16" />
+        </button>
+    </div>
+    <div class="lc-body">
+        <div class="px">@Turkish.Money(Model.Price)</div>
+        <a class="lc-link tt" href="@url">@Model.Title</a>
+        <div class="card-meta">
+            <icon name="map-pin" size="12" />
+            @place
+        </div>
+    </div>
+</article>

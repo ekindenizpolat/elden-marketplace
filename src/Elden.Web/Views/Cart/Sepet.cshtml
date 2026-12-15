@@ -1,0 +1,75 @@
+@model CartDto
+@{
+    ViewData["Title"] = "Sepetim";
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="checkout-page">
+    <partial name="_Flash" />
+
+    <div class="checkout-head">
+        <h3>Sepetim</h3>
+        <span class="checkout-note">İlanlarını öne çıkaran hizmetler</span>
+    </div>
+
+    @if (Model.IsEmpty)
+    {
+        <div class="card elev-sm checkout-empty">
+            <p>Sepetin boş.</p>
+            <p class="checkout-note">
+                İlanlarım sayfasından bir ilanı seçip "Öne çıkar" diyerek hizmet ekleyebilirsin.
+                Bir dalda ilan hakkın dolduysa ek hakkı da buradan alırsın.
+            </p>
+            <div class="checkout-empty-actions">
+                <a class="btn btn-primary" href="/ilanlarim">İlanlarıma git</a>
+                <a class="btn btn-secondary" href="/ilan-hakki">Ek ilan hakkı</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card elev-sm checkout-card">
+            <ul class="checkout-lines">
+                @foreach (var line in Model.Lines)
+                {
+                    <li>
+                        <div class="checkout-line-main">
+                            <strong>@line.ProductName</strong>
+                            @* Hangi ilana alındığı görünmeli: aynı hizmet farklı ilanlara
+                               alınabiliyor. Ek ilan hakkında ilan yok, kategori yazılır. *@
+                            @if (line.ListingId is { } listingId)
+                            {
+                                <a class="checkout-line-listing" href="/ilan/@line.ListingSlug-@listingId">
+                                    @line.ListingTitle
+                                </a>
+                            }
+                            else if (line.CategorySlug is { Length: > 0 } slug)
+                            {
+                                <span class="checkout-line-listing">@slug kategorisi</span>
+                            }
+                        </div>
+                        <div class="checkout-line-price">@Turkish.Money(line.UnitPrice)</div>
+                        <form method="post" action="/sepet/@line.Id/kaldir">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-icon btn-secondary" type="submit" aria-label="Sepetten kaldır">
+                                <icon name="trash" size="16" />
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+
+            <div class="hr"></div>
+
+            @* KDV ayrı satırda: fatura da böyle kesiliyor, kullanıcı ödediği vergiyi görsün. *@
+            <dl class="checkout-totals">
+                <div><dt>Ara toplam</dt><dd>@Turkish.Money(Model.Subtotal)</dd></div>
+                <div><dt>KDV</dt><dd>@Turkish.Money(Model.VatTotal)</dd></div>
+                <div class="checkout-total"><dt>Toplam</dt><dd>@Turkish.Money(Model.Total)</dd></div>
+            </dl>
+
+            <a class="btn btn-primary btn-block" href="/sepet/odeme">Ödemeye geç</a>
+        </div>
+    }
+</main>

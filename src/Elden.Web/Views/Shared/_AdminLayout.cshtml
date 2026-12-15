@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Pazarla Admin</title>
+    <link rel="preload" href="~/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nocturne.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+@{
+    var section = ViewData["AdminSection"] as string ?? "dashboard";
+    string Current(string value) => section == value ? "page" : "false";
+
+    // Bekleyen iş sayıları denetleyicide bir kez okunur (AdminController.OnActionExecutionAsync).
+    var pending = ViewData["Moderation"] as AdminModerationSummary ?? AdminModerationSummary.Empty;
+}
+<body class="admin-body">
+    <header class="admin-topbar">
+        <a class="admin-brand" href="/admin">
+            <img src="~/images/pazarla-mark.png" alt="" />
+            <span>Pazarla</span>
+            <small>Yönetim</small>
+        </a>
+        <nav class="admin-nav" aria-label="Admin menüsü">
+            <a href="/admin" aria-current="@Current("dashboard")">Genel bakış</a>
+            <a href="/admin/hizmetler" aria-current="@Current("services")">Hizmetler</a>
+            <a href="/admin/siparisler" aria-current="@Current("orders")">Siparişler</a>
+            <a href="/admin/gelirler" aria-current="@Current("revenue")">Gelir</a>
+            <a href="/admin/erp" aria-current="@Current("erp")">ERP</a>
+            <span class="admin-nav-sep" role="presentation"></span>
+            <a href="/admin/sikayetler" aria-current="@Current("reports")">
+                Şikayetler
+                @if (pending.OpenReports > 0)
+                {
+                    <span class="admin-nav-badge">@pending.OpenReports</span>
+                }
+            </a>
+            <a href="/admin/talepler" aria-current="@Current("tickets")">
+                Talepler
+                @if (pending.OpenTickets > 0)
+                {
+                    <span class="admin-nav-badge">@pending.OpenTickets</span>
+                }
+            </a>
+            <a href="/admin/ilanlar" aria-current="@Current("listings")">İlanlar</a>
+            <a href="/admin/kullanicilar" aria-current="@Current("users")">Kullanıcılar</a>
+            <a href="/admin/islemler" aria-current="@Current("actions")">İşlemler</a>
+        </nav>
+        <div class="admin-account">
+            <span class="admin-account-name">
+                <icon name="key" size="17" />
+                @User.Identity?.Name
+            </span>
+            <form method="post" action="/admin/cikis">
+                @Html.AntiForgeryToken()
+                <button class="btn admin-logout" type="submit">Çıkış</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        @if (TempData["AdminFlash"] is string flash && !string.IsNullOrWhiteSpace(flash))
+        {
+            <div class="admin-flash" role="status">
+                <icon name="check-circle" size="18" />
+                @flash
+            </div>
+        }
+        @RenderBody()
+    </main>
+</body>
+</html>

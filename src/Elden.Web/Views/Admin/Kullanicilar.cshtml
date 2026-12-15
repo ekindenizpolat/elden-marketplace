@@ -1,0 +1,101 @@
+@model AdminUsersViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    Layout = "_AdminLayout";
+
+    var filters = new (string? Key, string Label)[]
+    {
+        (null, "Tümü"),
+        ("askida", "Askıdakiler"),
+        ("sikayetli", "Şikayet alanlar")
+    };
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">DENETİM</span>
+        <h1>Kullanıcılar</h1>
+        <p>Ad, e-posta ya da telefonla ara. Askı ve mesaj gönderme kullanıcının kendi sayfasında.</p>
+    </div>
+</header>
+
+<section class="admin-mini-stats">
+    <div><span>Askıdaki hesap</span><strong>@Turkish.Number(Model.BannedCount)</strong></div>
+    <div><span>Listedeki</span><strong>@Turkish.Number(Model.Users.Count)</strong></div>
+</section>
+
+<form class="admin-search" method="get" action="/admin/kullanicilar">
+    <input class="input" type="search" name="q" value="@Model.Query" placeholder="Ad, e-posta ya da telefon" />
+    <button class="btn admin-collect" type="submit">Ara</button>
+</form>
+
+<nav class="admin-filters" aria-label="Kullanıcı süzgeci">
+    @foreach (var filter in filters)
+    {
+        var href = filter.Key is null ? "/admin/kullanicilar" : $"/admin/kullanicilar?f={filter.Key}";
+        <a href="@href" aria-current="@(Model.Filter == filter.Key ? "page" : null)">@filter.Label</a>
+    }
+</nav>
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Hesaplar</h2>
+            <p>En yeni üyeler üstte.</p>
+        </div>
+    </div>
+
+    @if (Model.Users.Count == 0)
+    {
+        <div class="admin-empty">
+            <strong>Sonuç yok</strong>
+            <span>Aramayı değiştir.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Kullanıcı</th>
+                        <th>İletişim</th>
+                        <th>Üyelik</th>
+                        <th>İlan</th>
+                        <th>Şikayet</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td>
+                                <a class="admin-listing-title" href="/admin/kullanicilar/@user.Id">@user.DisplayName</a>
+                            </td>
+                            <td class="admin-cell-wrap">
+                                <span class="admin-line"><small>@(user.Email ?? "—")</small></span>
+                                <span class="admin-line"><small>@(user.Phone ?? "—")</small></span>
+                            </td>
+                            <td>@user.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
+                            <td>@Turkish.Number(user.ListingCount)</td>
+                            <td>@Turkish.Number(user.ReportCount)</td>
+                            <td>
+                                @if (user.Banned)
+                                {
+                                    <span class="admin-status is-cancelled">
+                                        @(user.BanIsPermanent ? "Süresiz askı" : Turkish.BanDuration(user.BanExpiresAt, DateTime.UtcNow))
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="admin-status is-collected">Etkin</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

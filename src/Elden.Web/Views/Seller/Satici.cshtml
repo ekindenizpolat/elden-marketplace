@@ -1,0 +1,119 @@
+@model SellerProfileDto
+@{
+    ViewData["Title"] = Model.DisplayName;
+
+    var place = string.IsNullOrWhiteSpace(Model.City)
+        ? null
+        : string.IsNullOrWhiteSpace(Model.District) ? Model.City : $"{Model.District}, {Model.City}";
+}
+
+<partial name="_Nav" model="@("")" />
+
+<div class="seller-head">
+    <partial name="_Avatar" model='new AvatarDto(Model.Initials, Model.AvatarUrl, "seller-head-avatar")' />
+    <div class="seller-head-body">
+        <h2>@Model.DisplayName</h2>
+        <div class="seller-head-meta">
+            @if (Model.Rating is { } rating)
+            {
+                <span class="seller-head-rating">
+                    <icon name="star-fill" size="13" />
+                    @rating.ToString("0.#")
+                </span>
+                <span>@Turkish.Number(Model.ReviewCount) değerlendirme</span>
+                <span>·</span>
+            }
+            @if (place is not null)
+            {
+                <span><icon name="map-pin" size="13" /> @place</span>
+                <span>·</span>
+            }
+            <span>@Turkish.MemberSince(Model.MemberSince)</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Bio))
+        {
+            <p class="seller-head-bio">@Model.Bio</p>
+        }
+
+        @* Kendi profilinde şikayet bağlantısı çıkmaz. *@
+        @if (User.Identity?.IsAuthenticated == true && User.UserId() != Model.Id)
+        {
+            <a class="report-link" href="@($"/sikayet?kullanici={Model.Id}&d={Uri.EscapeDataString(Context.Request.Path)}")">
+                <icon name="flag" size="14" />
+                Bu kullanıcıyı şikayet et
+            </a>
+        }
+    </div>
+</div>
+
+<div class="seller-stats">
+    <div class="seller-stat">
+        <div class="seller-stat-value">@Turkish.Number(Model.ActiveCount)</div>
+        <div class="seller-stat-label">yayında ilan</div>
+    </div>
+    <div class="seller-stat">
+        <div class="seller-stat-value">@Turkish.Number(Model.SoldCount)</div>
+        <div class="seller-stat-label">satılan ürün</div>
+    </div>
+    <div class="seller-stat">
+        <div class="seller-stat-value">@(Model.Rating is { } r ? r.ToString("0.#") : "—")</div>
+        <div class="seller-stat-label">ortalama puan</div>
+    </div>
+    <div class="seller-stat">
+        <div class="seller-stat-value">@Model.MemberSince.Year</div>
+        <div class="seller-stat-label">üyelik yılı</div>
+    </div>
+</div>
+
+<div class="seller-grid">
+    <div>
+        <div class="seller-grid-head">
+            <h3>İlanları (@Turkish.Number(Model.ActiveCount))</h3>
+        </div>
+        @if (Model.Listings.Count == 0)
+        {
+            <p class="results-empty">Şu an yayında ilanı yok.</p>
+        }
+        else
+        {
+            <div class="g3">
+                @foreach (var item in Model.Listings)
+                {
+                    <partial name="_ListingCard" model="item" />
+                }
+            </div>
+        }
+    </div>
+
+    <aside class="seller-reviews">
+        <p class="sbh">Son değerlendirmeler</p>
+        @if (Model.Reviews.Count == 0)
+        {
+            <p class="seller-reviews-empty">
+                Henüz değerlendirme yok. Alışveriş sonrası ilk yorumu sen bırakabilirsin.
+            </p>
+        }
+        else
+        {
+            @foreach (var review in Model.Reviews)
+            {
+                <div class="card elev-sm seller-review">
+                    <div class="seller-review-top">
+                        <div class="seller-review-author">@review.AuthorName</div>
+                        <span class="seller-review-stars" aria-label="@review.Rating yıldız">
+                            @for (var i = 1; i <= 5; i++)
+                            {
+                                @(i <= review.Rating ? "★" : "☆")
+                            }
+                        </span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(review.Body))
+                    {
+                        <p>@review.Body</p>
+                    }
+                    <div class="seller-review-when">@Turkish.RelativeTime(review.CreatedAt)</div>
+                </div>
+            }
+        }
+    </aside>
+</div>

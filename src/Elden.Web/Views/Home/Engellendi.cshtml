@@ -1,0 +1,52 @@
+@model BannedViewModel
+@{
+    ViewData["Title"] = "Hesabın askıda";
+    Layout = "_AuthLayout";
+}
+
+@* 2c'deki kod ekranının deseni: ortalanmış kart, konturlu ikon kutusu, tek karar. *@
+<div class="auth-center">
+    <div class="card auth-card auth-card-step">
+        <div class="auth-step-icon">
+            <icon name="lock-key" size="20" />
+        </div>
+
+        <div class="auth-heading">
+            <h4>Hesabın askıya alındı</h4>
+            <p class="auth-sub">
+                @if (Model.IsPermanent)
+                {
+                    <text>Askı süresiz. Kararın gerekçesi aşağıda.</text>
+                }
+                else
+                {
+                    <text>
+                        Askı
+                        <strong>@Model.ExpiresAt!.Value.ToLocalTime().ToString("d MMMM yyyy HH:mm")</strong>
+                        tarihinde kalkacak — @Turkish.TimeRemaining(Model.ExpiresAt.Value).
+                    </text>
+                }
+            </p>
+        </div>
+
+        <div class="alert alert-error" role="alert">
+            <icon name="x" size="16" />
+            <div>
+                <p><strong>Gerekçe</strong></p>
+                <p>@Model.Reason</p>
+            </div>
+        </div>
+
+        <p class="auth-sub">
+            İlanların ve mesajların silinmedi. Kararın yanlış olduğunu düşünüyorsan destek
+            talebi açabilirsin — o yol askı boyunca açık kalıyor.
+        </p>
+
+        <a class="btn btn-primary" href="/destek/yeni">Destek talebi aç</a>
+
+        <form method="post" action="/cikis">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-secondary" type="submit">Çıkış yap</button>
+        </form>
+    </div>
+</div>

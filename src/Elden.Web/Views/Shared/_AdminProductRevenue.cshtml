@@ -1,0 +1,49 @@
+@model IReadOnlyList<AdminProductRevenueRow>
+
+@if (Model.Count == 0)
+{
+    <div class="admin-empty">
+        <icon name="trend-up" size="28" />
+        <strong>Henüz hizmet satışı yok</strong>
+        <span>Bir satıcı öne çıkarma ya da ek ilan hakkı aldığında geliri burada görünecek.</span>
+    </div>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th>Tür</th>
+                    <th>Adet</th>
+                    <th>KDV hariç</th>
+                    <th>Tahsilat</th>
+                    <th>Pay</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td><span class="admin-listing-title">@row.ProductName</span></td>
+                        <td>
+                            <span class="admin-tag @(row.Kind == ServiceKind.EkIlanHakki ? "is-slot" : "is-boost")">
+                                @Turkish.Service(row.Kind)
+                            </span>
+                        </td>
+                        <td>@Turkish.Number(row.SoldCount)</td>
+                        <td>@Turkish.MoneyExact(row.Net)</td>
+                        <td><strong>@Turkish.MoneyExact(row.Gross)</strong></td>
+                        <td>
+                            <div class="admin-bar" role="img" aria-label="Payı @Turkish.Percent(row.Share)">
+                                <span style="width: @row.Share.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                            </div>
+                            <span class="admin-listing-no">@Turkish.Percent(row.Share)</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

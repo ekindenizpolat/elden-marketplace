@@ -1,0 +1,66 @@
+@model TicketFormViewModel
+@{
+    ViewData["Title"] = "Yeni destek talebi";
+
+    var topics = new[]
+    {
+        TicketTopic.Hesap,
+        TicketTopic.Ilan,
+        TicketTopic.Odeme,
+        TicketTopic.Guvenlik,
+        TicketTopic.Diger
+    };
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels">
+            <div class="fav-head">
+                <h3>Yeni talep</h3>
+            </div>
+
+            <partial name="_AuthErrors" />
+
+            <div class="card profile-card">
+                <form class="profile-form" method="post" action="/destek/yeni">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ListingId" value="@Model.ListingId" />
+
+                    <label class="field">
+                        <span>Konu başlığı</span>
+                        <input class="input" type="text" name="Subject" maxlength="140" required
+                               value="@Model.Subject" placeholder="Örn. İlanım neden kaldırıldı?" />
+                    </label>
+
+                    <fieldset class="field">
+                        <legend>Konu</legend>
+                        <div class="report-reasons">
+                            @foreach (var topic in topics)
+                            {
+                                <label class="tag tag-outline report-reason">
+                                    <input type="radio" name="Topic" value="@((int)topic)"
+                                           checked="@(Model.Topic == topic)" />
+                                    @Turkish.Topic(topic)
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+
+                    <label class="field">
+                        <span>Ne olduğunu anlat</span>
+                        <textarea class="input" name="Body" rows="6" maxlength="4000" required
+                                  placeholder="Sorunu, ne zaman olduğunu ve varsa ilan numarasını yaz.">@Model.Body</textarea>
+                    </label>
+
+                    <div class="profile-save">
+                        <button class="btn btn-primary" type="submit">Talebi gönder</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>

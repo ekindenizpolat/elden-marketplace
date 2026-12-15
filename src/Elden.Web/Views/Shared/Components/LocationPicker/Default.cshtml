@@ -1,0 +1,59 @@
+@model LocationPickerViewModel
+@{
+    // İlçe listesi yalnızca seçili il için basılır; il değişince app.js /konum/ilceler'den ister.
+    var districts = Model.Provinces.FirstOrDefault(p => p.Name == Model.Current.City)?.Districts ?? [];
+}
+
+<details class="location-picker" data-location-picker>
+    <summary class="location-trigger" title="Konum seç">
+        <icon name="map-pin" size="16" />
+        <span class="location-trigger-label">@Model.Current.ShortLabel</span>
+        <icon name="arrow-down" size="12" class="location-caret" />
+    </summary>
+
+    <div class="location-menu">
+        <form method="post" action="/konum" data-location-form>
+            @* action doğrudan yazıldığı için tag helper belirteci kendi eklemez. *@
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+
+            <label class="location-field">
+                <span>İl</span>
+                <select class="input" name="il" data-location-city>
+                    <option value="@UserLocation.NationwideKey">Tüm Türkiye</option>
+                    @foreach (var province in Model.Provinces)
+                    {
+                        <option value="@province.Name" selected="@(province.Name == Model.Current.City)">
+                            @province.Name
+                        </option>
+                    }
+                </select>
+            </label>
+
+            <label class="location-field">
+                <span>İlçe</span>
+                <select class="input" name="ilce" data-location-district disabled="@Model.Current.IsEmpty">
+                    <option value="">Tüm ilçeler</option>
+                    @foreach (var district in districts)
+                    {
+                        <option value="@district" selected="@(district == Model.Current.District)">
+                            @district
+                        </option>
+                    }
+                </select>
+            </label>
+
+            <button class="btn btn-primary btn-block" type="submit">Uygula</button>
+        </form>
+
+        @* Buradaki seçim geçici; kalıcı olan hesaptaki adres. Söylenmezse kullanıcı
+           "şuna bir bakayım" diye şehir değiştirdiğinde konumunu değiştirdiğini sanıyor. *@
+        <p class="location-note">
+            Bu seçim yalnızca şimdilik geçerli.
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <text>Kayıtlı konumun <a href="/profil">profilinde</a> durur.</text>
+            }
+        </p>
+    </div>
+</details>

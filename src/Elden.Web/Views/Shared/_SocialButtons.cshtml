@@ -1,0 +1,24 @@
+@model string
+@{
+    // 2a: "… ile devam et", 2b: "… ile kaydol".
+    var verb = string.IsNullOrEmpty(Model) ? "devam et" : Model;
+}
+
+<div class="auth-social">
+    <form method="post" action="/giris/harici">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="provider" value="Google" />
+        <button class="btn btn-secondary btn-block" type="submit">
+            <icon name="google-logo" size="16" />
+            Google ile @verb
+        </button>
+    </form>
+    <form method="post" action="/giris/harici">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="provider" value="Apple" />
+        <button class="btn btn-secondary btn-block" type="submit">
+            <icon name="apple-logo" size="16" />
+            Apple ile @verb
+        </button>
+    </form>
+</div>

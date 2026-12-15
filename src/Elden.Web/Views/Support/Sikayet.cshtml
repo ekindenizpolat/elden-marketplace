@@ -1,0 +1,70 @@
+@model ReportFormViewModel
+@{
+    ViewData["Title"] = "Şikayet et";
+
+    var reasons = new[]
+    {
+        ReportReason.Dolandiricilik,
+        ReportReason.YanlisBilgi,
+        ReportReason.UygunsuzIcerik,
+        ReportReason.Spam,
+        ReportReason.YasakliUrun,
+        ReportReason.Taciz,
+        ReportReason.Diger
+    };
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels">
+            <div class="fav-head">
+                <h3>@(Model.TargetType == ReportTargetType.Ilan ? "İlanı şikayet et" : "Kullanıcıyı şikayet et")</h3>
+            </div>
+
+            <partial name="_AuthErrors" />
+
+            <div class="card profile-card">
+                <p class="profile-hint">
+                    Şikayetini yönetim inceler. Kimin şikayet ettiğini karşı tarafa <strong>söylemiyoruz</strong>.
+                    Sonuçlandığında sana bildirim göndereceğiz.
+                </p>
+
+                <form class="profile-form" method="post" action="/sikayet">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TargetType" value="@((int)Model.TargetType)" />
+                    <input type="hidden" name="ListingId" value="@Model.ListingId" />
+                    <input type="hidden" name="TargetUserId" value="@Model.TargetUserId" />
+                    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+                    <fieldset class="field">
+                        <legend>Sebep</legend>
+                        <div class="report-reasons">
+                            @foreach (var reason in reasons)
+                            {
+                                <label class="tag tag-outline report-reason">
+                                    <input type="radio" name="Reason" value="@((int)reason)"
+                                           checked="@(Model.Reason == reason)" required />
+                                    @Turkish.Reason(reason)
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+
+                    <label class="field">
+                        <span>Ne olduğunu anlat (isteğe bağlı)</span>
+                        <textarea class="input" name="Description" rows="5" maxlength="2000"
+                                  placeholder="Gördüğün şeyi kendi cümlelerinle yaz — inceleme buna bakıyor.">@Model.Description</textarea>
+                    </label>
+
+                    <div class="profile-save">
+                        <button class="btn btn-primary" type="submit">Şikayeti gönder</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>

@@ -1,0 +1,175 @@
+@model AdminReportsViewModel
+@{
+    ViewData["Title"] = "Şikayetler";
+    Layout = "_AdminLayout";
+
+    var filters = new (ReportStatus? Status, string Label)[]
+    {
+        (null, "Tümü"),
+        (ReportStatus.Acik, "Açık"),
+        (ReportStatus.Inceleniyor, "İnceleniyor"),
+        (ReportStatus.IslemYapildi, "İşlem yapıldı"),
+        (ReportStatus.Reddedildi, "Reddedildi")
+    };
+
+    string StatusCss(ReportStatus status) => status switch
+    {
+        ReportStatus.Acik => "is-pending",
+        ReportStatus.Inceleniyor => "is-pending",
+        ReportStatus.IslemYapildi => "is-collected",
+        _ => "is-idle"
+    };
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">DENETİM</span>
+        <h1>Şikayetler</h1>
+        <p>
+            Kullanıcıların bildirdiği ilanlar ve hesaplar. Karar kapandığında şikayetçiye
+            bildirim gider; şikayet edilene şikayetçinin kim olduğu hiçbir zaman söylenmez.
+        </p>
+    </div>
+</header>
+
+<section class="admin-mini-stats">
+    <div><span>Bekleyen</span><strong>@Turkish.Number(Model.OpenCount)</strong></div>
+    <div><span>Toplam şikayet</span><strong>@Turkish.Number(Model.TotalCount)</strong></div>
+    <div>
+        <span>Listedeki</span>
+        <strong>@Turkish.Number(Model.Reports.Count)</strong>
+        <small>en uzun bekleyen üstte</small>
+    </div>
+</section>
+
+<nav class="admin-filters" aria-label="Şikayet süzgeci">
+    @foreach (var filter in filters)
+    {
+        var href = filter.Status is null ? "/admin/sikayetler" : $"/admin/sikayetler?durum={(int)filter.Status}";
+        <a href="@href" aria-current="@(Model.Filter == filter.Status ? "page" : null)">@filter.Label</a>
+    }
+</nav>
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Kuyruk</h2>
+            <p>“Aynı kişi hakkında” sayısı tek olayla tekrar eden deseni ayırmak için.</p>
+        </div>
+    </div>
+
+    @if (Model.Reports.Count == 0)
+    {
+        <div class="admin-empty">
+            <strong>Bu süzgeçte şikayet yok</strong>
+            <span>Kuyruk temiz.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Hedef</th>
+                        <th>Sebep</th>
+                        <th>Şikayet eden</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th>Karar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model.Reports)
+                    {
+                        <tr>
+                            <td class="admin-cell-wrap">
+                                @if (report.ListingId is { } listingId)
+                                {
+                                    @* Başlıkla değil numarayla: aynı başlıktan onlarca ilan var. *@
+                                    <a class="admin-listing-title" href="@($"/admin/ilanlar?q=PZ-{listingId:N}")">
+                                        @(report.ListingTitle ?? "Silinmiş ilan")
+                                    </a>
+                                    <span class="admin-listing-no">
+                                        İlan · @(report.ListingState is { } state ? Turkish.Status(state) : "kayıt yok")
+                                        @if (report.ListingSlug is { Length: > 0 } slug)
+                                        {
+                                            <a href="@($"/ilan/{slug}-{listingId}")" target="_blank" rel="noreferrer">görüntüle</a>
+                                        }
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="admin-listing-no">Kullanıcı şikayeti</span>
+                                }
+                                @if (report.TargetUserId is { } targetId)
+                                {
+                                    <a class="admin-listing-no" href="/admin/kullanicilar/@targetId">
+                                        @report.TargetUserName
+                                        @if (report.TargetBanned)
+                                        {
+                                            <span class="admin-tag is-banned">askıda</span>
+                                        }
+                                        @if (report.ReportsAboutTarget > 1)
+                                        {
+                                            <text>· hakkında @Turkish.Number(report.ReportsAboutTarget) şikayet</text>
+                                        }
+                                    </a>
+                                }
+                            </td>
+                            <td class="admin-cell-wrap">
+                                <strong>@Turkish.Reason(report.Reason)</strong>
+                                @if (report.Description is { Length: > 0 } description)
+                                {
+                                    <span class="admin-line"><small>@description</small></span>
+                                }
+                            </td>
+                            <td>@report.ReporterName</td>
+                            <td>@report.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                            <td>
+                                <span class="admin-status @StatusCss(report.Status)">@Turkish.ReportState(report.Status)</span>
+                                @if (report.ResolvedBy is { Length: > 0 } admin)
+                                {
+                                    <span class="admin-listing-no">@admin</span>
+                                }
+                            </td>
+                            <td class="admin-cell-wrap">
+                                @if (report.IsOpen)
+                                {
+                                    <form class="admin-decision" method="post" action="/admin/sikayetler/karar">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ReportId" value="@report.Id" />
+                                        <input class="input" type="text" name="Note" maxlength="1000"
+                                               placeholder="Şikayetçiye gidecek not (isteğe bağlı)" />
+                                        <div class="admin-decision-actions">
+                                            <button class="btn admin-collect" type="submit"
+                                                    name="Status" value="@((int)ReportStatus.Inceleniyor)">
+                                                İncelemeye al
+                                            </button>
+                                            <button class="btn admin-collect" type="submit"
+                                                    name="Status" value="@((int)ReportStatus.IslemYapildi)">
+                                                İşlem yapıldı
+                                            </button>
+                                            <button class="btn admin-collect" type="submit"
+                                                    name="Status" value="@((int)ReportStatus.Reddedildi)">
+                                                Reddet
+                                            </button>
+                                        </div>
+                                    </form>
+                                }
+                                else if (report.ResolutionNote is { Length: > 0 } note)
+                                {
+                                    <small>@note</small>
+                                }
+                                else
+                                {
+                                    <small>—</small>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

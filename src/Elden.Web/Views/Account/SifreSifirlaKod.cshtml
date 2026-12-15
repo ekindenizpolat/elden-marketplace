@@ -1,0 +1,55 @@
+@model Elden.Web.ViewModels.ResetCodeViewModel
+@{
+    ViewData["Title"] = "Kodu gir";
+    Layout = "_AuthLayout";
+}
+
+@* 2c, 2. adım — 6 ayrı kutu, otomatik ilerleme ve yapıştırma. *@
+<div class="auth-center">
+    <div class="card auth-card auth-card-step">
+        <a class="btn btn-ghost auth-back" href="/sifre-sifirla">
+            <icon name="arrow-left" size="16" />
+            Geri
+        </a>
+
+        <div class="auth-step-icon">
+            <icon name="envelope-simple" size="20" />
+        </div>
+
+        <div class="auth-heading">
+            <h4>Kodu gir</h4>
+            <p class="auth-sub">
+                <strong>@Model.MaskedDestination</strong> adresine 6 haneli bir kod gönderdik. 10 dakika geçerli.
+            </p>
+        </div>
+
+        <partial name="_AuthErrors" />
+
+        <form method="post" action="/sifre-sifirla/kod" class="auth-form" novalidate data-code-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Code" data-code-value value="@Model.Code" />
+
+            <div class="auth-code" data-code-inputs>
+                @for (var i = 0; i < 6; i++)
+                {
+                    <input class="input auth-code-box" type="text" inputmode="numeric" maxlength="1"
+                           autocomplete="@(i == 0 ? "one-time-code" : "off")"
+                           aria-label="@(i + 1). hane" />
+                }
+            </div>
+
+            <button class="btn btn-primary btn-block auth-submit" type="submit">Doğrula</button>
+        </form>
+
+        <div class="auth-foot">
+            Kod gelmedi mi?
+            <form method="post" action="/sifre-sifirla" class="auth-resend-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="EmailOrPhone" value="@Model.Destination" />
+                <button type="submit" class="auth-resend" data-resend data-seconds="@Model.ResendInSeconds">
+                    Yeniden gönder
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

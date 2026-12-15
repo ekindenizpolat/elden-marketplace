@@ -1,0 +1,556 @@
+{
+  "//": "Telefon kataloğu — ilan verme akışındaki marka/model/renk/depolama açılır listeleri. Kaynak: Data/Catalog/telefon.json (gömülü kaynak). Listede olmayan ürün için her alanda 'Diğer' var.",
+  "markalar": [
+    {
+      "marka": "Apple",
+      "modeller": [
+        "iPhone 6",
+        "iPhone 6 Plus",
+        "iPhone 6s",
+        "iPhone 6s Plus",
+        "iPhone SE (1. nesil)",
+        "iPhone 7",
+        "iPhone 7 Plus",
+        "iPhone 8",
+        "iPhone 8 Plus",
+        "iPhone X",
+        "iPhone XR",
+        "iPhone XS",
+        "iPhone XS Max",
+        "iPhone 11",
+        "iPhone 11 Pro",
+        "iPhone 11 Pro Max",
+        "iPhone SE (2. nesil)",
+        "iPhone 12 mini",
+        "iPhone 12",
+        "iPhone 12 Pro",
+        "iPhone 12 Pro Max",
+        "iPhone 13 mini",
+        "iPhone 13",
+        "iPhone 13 Pro",
+        "iPhone 13 Pro Max",
+        "iPhone SE (3. nesil)",
+        "iPhone 14",
+        "iPhone 14 Plus",
+        "iPhone 14 Pro",
+        "iPhone 14 Pro Max",
+        "iPhone 15",
+        "iPhone 15 Plus",
+        "iPhone 15 Pro",
+        "iPhone 15 Pro Max",
+        "iPhone 16",
+        "iPhone 16 Plus",
+        "iPhone 16 Pro",
+        "iPhone 16 Pro Max",
+        "iPhone 16e",
+        "iPhone 17",
+        "iPhone 17 Pro",
+        "iPhone 17 Pro Max",
+        "iPhone Air"
+      ]
+    },
+    {
+      "marka": "Samsung",
+      "modeller": [
+        "Galaxy S8",
+        "Galaxy S8 Plus",
+        "Galaxy S9",
+        "Galaxy S9 Plus",
+        "Galaxy S10e",
+        "Galaxy S10",
+        "Galaxy S10 Plus",
+        "Galaxy S20 FE",
+        "Galaxy S20",
+        "Galaxy S20 Plus",
+        "Galaxy S20 Ultra",
+        "Galaxy S21 FE",
+        "Galaxy S21",
+        "Galaxy S21 Plus",
+        "Galaxy S21 Ultra",
+        "Galaxy S22",
+        "Galaxy S22 Plus",
+        "Galaxy S22 Ultra",
+        "Galaxy S23 FE",
+        "Galaxy S23",
+        "Galaxy S23 Plus",
+        "Galaxy S23 Ultra",
+        "Galaxy S24 FE",
+        "Galaxy S24",
+        "Galaxy S24 Plus",
+        "Galaxy S24 Ultra",
+        "Galaxy S25",
+        "Galaxy S25 Plus",
+        "Galaxy S25 Ultra",
+        "Galaxy Note 9",
+        "Galaxy Note 10",
+        "Galaxy Note 10 Plus",
+        "Galaxy Note 20",
+        "Galaxy Note 20 Ultra",
+        "Galaxy Z Flip3",
+        "Galaxy Z Flip4",
+        "Galaxy Z Flip5",
+        "Galaxy Z Flip6",
+        "Galaxy Z Fold3",
+        "Galaxy Z Fold4",
+        "Galaxy Z Fold5",
+        "Galaxy Z Fold6",
+        "Galaxy A03s",
+        "Galaxy A04",
+        "Galaxy A05s",
+        "Galaxy A12",
+        "Galaxy A13",
+        "Galaxy A14",
+        "Galaxy A15",
+        "Galaxy A16",
+        "Galaxy A21s",
+        "Galaxy A22",
+        "Galaxy A23",
+        "Galaxy A24",
+        "Galaxy A25",
+        "Galaxy A31",
+        "Galaxy A32",
+        "Galaxy A33",
+        "Galaxy A34",
+        "Galaxy A35",
+        "Galaxy A51",
+        "Galaxy A52",
+        "Galaxy A53",
+        "Galaxy A54",
+        "Galaxy A55",
+        "Galaxy A56",
+        "Galaxy A71",
+        "Galaxy A72",
+        "Galaxy A73",
+        "Galaxy M12",
+        "Galaxy M22",
+        "Galaxy M32",
+        "Galaxy M52",
+        "Galaxy M54"
+      ]
+    },
+    {
+      "marka": "Xiaomi",
+      "modeller": [
+        "Mi 8",
+        "Mi 9",
+        "Mi 9T",
+        "Mi 10",
+        "Mi 10T",
+        "Mi 10T Pro",
+        "Mi 11",
+        "Mi 11 Lite",
+        "Xiaomi 11T",
+        "Xiaomi 11T Pro",
+        "Xiaomi 12",
+        "Xiaomi 12T",
+        "Xiaomi 12T Pro",
+        "Xiaomi 13",
+        "Xiaomi 13 Lite",
+        "Xiaomi 13T",
+        "Xiaomi 13T Pro",
+        "Xiaomi 14",
+        "Xiaomi 14T",
+        "Xiaomi 14T Pro",
+        "Xiaomi 15",
+        "Redmi Note 8",
+        "Redmi Note 8 Pro",
+        "Redmi Note 9",
+        "Redmi Note 9 Pro",
+        "Redmi Note 10",
+        "Redmi Note 10 Pro",
+        "Redmi Note 11",
+        "Redmi Note 11 Pro",
+        "Redmi Note 12",
+        "Redmi Note 12 Pro",
+        "Redmi Note 13",
+        "Redmi Note 13 Pro",
+        "Redmi Note 14",
+        "Redmi Note 14 Pro",
+        "Redmi 9",
+        "Redmi 10",
+        "Redmi 12",
+        "Redmi 13",
+        "Redmi A3",
+        "POCO F4",
+        "POCO F5",
+        "POCO F6",
+        "POCO X4 Pro",
+        "POCO X5 Pro",
+        "POCO X6 Pro",
+        "POCO M4 Pro",
+        "POCO M5",
+        "POCO M6 Pro"
+      ]
+    },
+    {
+      "marka": "Huawei",
+      "modeller": [
+        "P20",
+        "P20 Lite",
+        "P20 Pro",
+        "P30",
+        "P30 Lite",
+        "P30 Pro",
+        "P40",
+        "P40 Lite",
+        "P40 Pro",
+        "P50 Pro",
+        "P60 Pro",
+        "Mate 20",
+        "Mate 20 Pro",
+        "Mate 30 Pro",
+        "Mate 40 Pro",
+        "Mate 50 Pro",
+        "Nova 5T",
+        "Nova 8i",
+        "Nova 9",
+        "Nova 10",
+        "Nova 11",
+        "Nova 12s",
+        "Y6",
+        "Y7",
+        "Y9 Prime",
+        "Y9s"
+      ]
+    },
+    {
+      "marka": "Honor",
+      "modeller": [
+        "Honor 50",
+        "Honor 70",
+        "Honor 90",
+        "Honor 200",
+        "Honor 200 Pro",
+        "Honor X6",
+        "Honor X7",
+        "Honor X8",
+        "Honor X9",
+        "Honor X9b",
+        "Magic5 Lite",
+        "Magic6 Lite",
+        "Magic6 Pro"
+      ]
+    },
+    {
+      "marka": "Oppo",
+      "modeller": [
+        "A16",
+        "A54",
+        "A57",
+        "A74",
+        "A76",
+        "A78",
+        "A94",
+        "A96",
+        "A98",
+        "Reno 6",
+        "Reno 7",
+        "Reno 8",
+        "Reno 8T",
+        "Reno 10",
+        "Reno 11",
+        "Reno 12",
+        "Find X3 Pro",
+        "Find X5 Pro"
+      ]
+    },
+    {
+      "marka": "Realme",
+      "modeller": [
+        "C21",
+        "C25",
+        "C33",
+        "C35",
+        "C55",
+        "C67",
+        "8",
+        "8 Pro",
+        "9 Pro",
+        "10",
+        "11",
+        "11 Pro",
+        "12",
+        "12 Pro Plus",
+        "GT 2",
+        "GT Neo 3",
+        "Narzo 50",
+        "Narzo 60"
+      ]
+    },
+    {
+      "marka": "Vivo",
+      "modeller": [
+        "Y15",
+        "Y20",
+        "Y21",
+        "Y33s",
+        "Y35",
+        "Y72",
+        "Y76",
+        "V21",
+        "V23",
+        "V25",
+        "V27",
+        "V29",
+        "V30",
+        "X60 Pro",
+        "X80",
+        "X100"
+      ]
+    },
+    {
+      "marka": "OnePlus",
+      "modeller": [
+        "7 Pro",
+        "8T",
+        "9",
+        "9 Pro",
+        "10 Pro",
+        "11",
+        "12",
+        "Nord 2",
+        "Nord 3",
+        "Nord CE 3"
+      ]
+    },
+    {
+      "marka": "Google",
+      "modeller": [
+        "Pixel 5",
+        "Pixel 6",
+        "Pixel 6a",
+        "Pixel 6 Pro",
+        "Pixel 7",
+        "Pixel 7a",
+        "Pixel 7 Pro",
+        "Pixel 8",
+        "Pixel 8a",
+        "Pixel 8 Pro",
+        "Pixel 9",
+        "Pixel 9 Pro",
+        "Pixel 9 Pro XL"
+      ]
+    },
+    {
+      "marka": "Nokia",
+      "modeller": [
+        "105",
+        "110",
+        "150",
+        "225",
+        "3310",
+        "5310",
+        "6300",
+        "8210",
+        "G11",
+        "G21",
+        "G22",
+        "G42",
+        "X10",
+        "X20",
+        "X30",
+        "XR20"
+      ]
+    },
+    {
+      "marka": "Motorola",
+      "modeller": [
+        "Moto G13",
+        "Moto G23",
+        "Moto G54",
+        "Moto G84",
+        "Moto G85",
+        "Edge 30",
+        "Edge 40",
+        "Edge 50 Pro",
+        "Razr 40",
+        "Razr 50 Ultra"
+      ]
+    },
+    {
+      "marka": "General Mobile",
+      "modeller": [
+        "GM 20",
+        "GM 21",
+        "GM 22",
+        "GM 23",
+        "GM 24",
+        "GM 25",
+        "GM 8 Go",
+        "GM 9 Pro"
+      ]
+    },
+    {
+      "marka": "Reeder",
+      "modeller": [
+        "P13 Blue",
+        "P13 Blue Max",
+        "P13 Blue Max Pro",
+        "P14 Blue Max",
+        "S19 Max Pro",
+        "S19 Max Pro Lite"
+      ]
+    },
+    {
+      "marka": "Casper",
+      "modeller": [
+        "VIA A30",
+        "VIA A40",
+        "VIA E30",
+        "VIA E35",
+        "VIA M35",
+        "VIA X30"
+      ]
+    },
+    {
+      "marka": "Vestel",
+      "modeller": [
+        "Venus V6",
+        "Venus V7",
+        "Venus E4",
+        "Venus Z30",
+        "Venus Z40"
+      ]
+    },
+    {
+      "marka": "TCL",
+      "modeller": [
+        "30 SE",
+        "40 SE",
+        "40 NxtPaper",
+        "50 SE",
+        "405",
+        "406"
+      ]
+    },
+    {
+      "marka": "Alcatel",
+      "modeller": [
+        "1B",
+        "1S",
+        "3L",
+        "5V"
+      ]
+    },
+    {
+      "marka": "Sony",
+      "modeller": [
+        "Xperia 1 III",
+        "Xperia 1 V",
+        "Xperia 5 IV",
+        "Xperia 10 IV",
+        "Xperia 10 V"
+      ]
+    },
+    {
+      "marka": "Asus",
+      "modeller": [
+        "Zenfone 8",
+        "Zenfone 9",
+        "Zenfone 10",
+        "ROG Phone 5",
+        "ROG Phone 6",
+        "ROG Phone 7"
+      ]
+    },
+    {
+      "marka": "LG",
+      "modeller": [
+        "G7 ThinQ",
+        "G8 ThinQ",
+        "V30",
+        "V40 ThinQ",
+        "Velvet",
+        "Wing"
+      ]
+    },
+    {
+      "marka": "HTC",
+      "modeller": [
+        "U11",
+        "U12 Plus",
+        "Desire 20 Pro",
+        "U23 Pro"
+      ]
+    },
+    {
+      "marka": "ZTE",
+      "modeller": [
+        "Blade A52",
+        "Blade A53",
+        "Blade V40",
+        "Nubia Neo 2"
+      ]
+    },
+    {
+      "marka": "Tecno",
+      "modeller": [
+        "Camon 19",
+        "Camon 20",
+        "Pova 5",
+        "Spark 10",
+        "Spark 20"
+      ]
+    },
+    {
+      "marka": "Infinix",
+      "modeller": [
+        "Hot 12",
+        "Hot 30",
+        "Hot 40",
+        "Note 12",
+        "Note 30",
+        "Smart 8",
+        "Zero 30"
+      ]
+    },
+    {
+      "marka": "Lenovo",
+      "modeller": [
+        "K13",
+        "Legion Y70"
+      ]
+    },
+    {
+      "marka": "Meizu",
+      "modeller": [
+        "18",
+        "20"
+      ]
+    }
+  ],
+  "renkler": [
+    "Siyah",
+    "Beyaz",
+    "Gri",
+    "Uzay Grisi",
+    "Grafit",
+    "Gümüş",
+    "Altın",
+    "Rose Gold",
+    "Titanyum",
+    "Mavi",
+    "Lacivert",
+    "Turkuaz",
+    "Yeşil",
+    "Kırmızı",
+    "Bordo",
+    "Mor",
+    "Pembe",
+    "Sarı",
+    "Turuncu",
+    "Kahverengi",
+    "Bej",
+    "Krem"
+  ],
+  "depolamalar": [
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024
+  ]
+}

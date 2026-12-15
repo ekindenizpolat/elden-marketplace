@@ -1,0 +1,85 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Ödeme";
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="checkout-page">
+    <div class="checkout-head">
+        <h3>Ödeme</h3>
+        <span class="checkout-note">@Turkish.Money(Model.Cart.Total) · KDV dahil</span>
+    </div>
+
+    <div class="card elev-sm checkout-card">
+        <partial name="_AuthErrors" />
+
+        @if (Model.Billing is null)
+        {
+            <p>Ödemeden önce fatura bilgilerini doldurman gerekiyor.</p>
+            <a class="btn btn-primary btn-block" href="/sepet/fatura">Fatura bilgilerini gir</a>
+        }
+        else
+        {
+            <div class="checkout-billing">
+                <span class="filter-field-label">Fatura</span>
+                <p>
+                    <strong>@Model.Billing.LegalName</strong><br />
+                    @* Numara ekranda maskeli: kişisel veri, gösterilmesi gereken tek şey doğru kaydın seçildiği. *@
+                    @TurkishIdentity.Mask(Model.Billing.TaxNumber)<br />
+                    @Model.Billing.Address, @Model.Billing.District @Model.Billing.City
+                </p>
+                <a class="checkout-note" href="/sepet/fatura">Değiştir</a>
+            </div>
+
+            <div class="hr"></div>
+
+            <form method="post" action="/sepet/odeme" class="checkout-form" novalidate autocomplete="off">
+                @Html.AntiForgeryToken()
+                @* Aynı formun ikinci gönderimi aynı anahtarı taşır; sunucu ikinci kez tahsilat yapmaz. *@
+                <input type="hidden" name="IdempotencyKey" value="@Model.Payment.IdempotencyKey" />
+
+                <label class="checkout-field">
+                    <span class="filter-field-label">Kart numarası</span>
+                    <input class="input" name="CardNumber" inputmode="numeric" maxlength="19"
+                           placeholder="4242 4242 4242 4242" autocomplete="off" />
+                </label>
+
+                <label class="checkout-field">
+                    <span class="filter-field-label">Kart üzerindeki ad</span>
+                    <input class="input" name="HolderName" value="@Model.Payment.HolderName" autocomplete="off" />
+                </label>
+
+                <div class="checkout-row">
+                    <label class="checkout-field">
+                        <span class="filter-field-label">Ay</span>
+                        <input class="input" name="ExpiryMonth" inputmode="numeric" maxlength="2" placeholder="12" />
+                    </label>
+                    <label class="checkout-field">
+                        <span class="filter-field-label">Yıl</span>
+                        <input class="input" name="ExpiryYear" inputmode="numeric" maxlength="2" placeholder="28" />
+                    </label>
+                    <label class="checkout-field">
+                        <span class="filter-field-label">CVV</span>
+                        <input class="input" name="SecurityCode" inputmode="numeric" maxlength="4" placeholder="123" />
+                    </label>
+                </div>
+
+                <dl class="checkout-totals">
+                    <div><dt>Ara toplam</dt><dd>@Turkish.Money(Model.Cart.Subtotal)</dd></div>
+                    <div><dt>KDV</dt><dd>@Turkish.Money(Model.Cart.VatTotal)</dd></div>
+                    <div class="checkout-total"><dt>Toplam</dt><dd>@Turkish.Money(Model.Cart.Total)</dd></div>
+                </dl>
+
+                <button class="btn btn-primary btn-block" type="submit">
+                    @Turkish.Money(Model.Cart.Total) öde
+                </button>
+
+                @* Gerçek sağlayıcı bağlanana kadar tahsilat yapılmıyor; kullanıcı bilsin. *@
+                <p class="checkout-note checkout-fake">
+                    Ödeme sağlayıcısı henüz bağlı değil — bu adım şimdilik gerçek tahsilat yapmaz.
+                </p>
+            </form>
+        }
+    </div>
+</main>

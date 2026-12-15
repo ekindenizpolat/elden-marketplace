@@ -1,0 +1,82 @@
+@model IReadOnlyList<AdminOrderViewModel>
+@{
+    (string Css, string Label) Status(OrderStatus status) => status switch
+    {
+        OrderStatus.Odendi => ("is-collected", "Ödendi"),
+        OrderStatus.Basarisiz => ("is-cancelled", "Başarısız"),
+        _ => ("is-pending", "Bekliyor")
+    };
+}
+
+@if (Model.Count == 0)
+{
+    <div class="admin-empty">
+        <icon name="rows" size="28" />
+        <strong>Henüz sipariş yok</strong>
+        <span>Bir satıcı hizmet satın aldığında siparişi burada görünecek.</span>
+    </div>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Sipariş</th>
+                    <th>Satıcı</th>
+                    <th>Alınan hizmet</th>
+                    <th>KDV hariç</th>
+                    <th>KDV</th>
+                    <th>Toplam</th>
+                    <th>Tarih</th>
+                    <th>Durum</th>
+                    <th>ERP</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    var status = Status(order.Status);
+                    <tr>
+                        <td>
+                            <span class="admin-listing-title">@order.Number</span>
+                            <span class="admin-listing-no">@order.LegalName</span>
+                        </td>
+                        <td>@order.Buyer</td>
+                        <td class="admin-cell-wrap">
+                            @foreach (var line in order.Lines)
+                            {
+                                <span class="admin-line">
+                                    <span class="admin-tag @(line.Kind == ServiceKind.EkIlanHakki ? "is-slot" : "is-boost")">
+                                        @Turkish.Service(line.Kind)
+                                    </span>
+                                    @line.ProductName
+                                    <small>· @line.Target</small>
+                                </span>
+                            }
+                        </td>
+                        <td>@Turkish.MoneyExact(order.Subtotal)</td>
+                        <td>@Turkish.MoneyExact(order.VatTotal)</td>
+                        <td><strong>@Turkish.MoneyExact(order.Total)</strong></td>
+                        <td>@((order.PaidAt ?? order.CreatedAt).ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</td>
+                        <td><span class="admin-status @status.Css">@status.Label</span></td>
+                        <td>
+                            @if (order.ErpSentAt is not null)
+                            {
+                                <span class="admin-status is-collected">Gönderildi</span>
+                            }
+                            else if (order.ErpPending)
+                            {
+                                <span class="admin-status is-pending">Kuyrukta</span>
+                            }
+                            else
+                            {
+                                <span class="admin-status is-idle">Paket yok</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

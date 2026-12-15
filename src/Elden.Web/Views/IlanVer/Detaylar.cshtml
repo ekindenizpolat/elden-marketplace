@@ -1,0 +1,251 @@
+@model DraftStepViewModel
+@{
+    ViewData["Title"] = Model.IsEditing ? "İlanı düzenle — detaylar" : "İlan ver — detaylar";
+    Layout = "_DraftLayout";
+    ViewData["IlanEditId"] = Model.EditingId;
+
+    var suffix = Model.IsEditing ? $"?ilan={Model.EditingId}" : "";
+    var draft = Model.Draft;
+    var isCar = draft.CategoryPath.LastOrDefault()?.Slug == CategorySlugs.Cars;
+    var selectedCondition = isCar && draft.Condition is not null
+        ? draft.Condition == ListingCondition.Sifir
+            ? ListingCondition.Sifir
+            : ListingCondition.IkinciEl
+        : draft.Condition;
+    var conditions = isCar
+        ? new[] { ListingCondition.Sifir, ListingCondition.IkinciEl }
+        : new[]
+        {
+            ListingCondition.Sifir,
+            ListingCondition.SifirAyarinda,
+            ListingCondition.AzKullanilmis,
+            ListingCondition.IyiDurumda,
+            ListingCondition.Yipranmis
+        };
+}
+
+<partial name="_DraftStepper" model="2" />
+
+<form method="post" action="/ilan-ver/detaylar" class="draft-grid" data-draft-form novalidate>
+    @Html.AntiForgeryToken()
+    @if (Model.IsEditing)
+    {
+        <input type="hidden" name="listingId" value="@Model.EditingId" />
+    }
+
+    <div class="draft-main">
+        <h3>Ürünü anlat</h3>
+        <p class="draft-sub">
+            Ne kadar dürüst yazarsan o kadar hızlı satılır. Kusurları da yaz — alıcılar bunu seviyor.
+        </p>
+
+        <partial name="_AuthErrors" />
+
+        <div class="draft-fields">
+            <div class="field">
+                <label for="title">Başlık</label>
+                <input class="input" id="title" name="title" maxlength="70" value="@draft.Title"
+                       data-preview-source="title" data-counter="baslikSayac" autofocus />
+                <div class="draft-counter"><span id="baslikSayac">@(draft.Title?.Length ?? 0)</span>/70 karakter</div>
+            </div>
+
+            <div class="field">
+                <label id="kategoriEtiket" for="categoryId">Kategori</label>
+
+                @* Betik açıkken rozet seçici devralır; aşağıdaki iz ve açılır liste gizlenir. *@
+                <div class="draft-category" data-category-picker role="group" aria-labelledby="kategoriEtiket"
+                     data-selected="@(draft.CategoryPath.Count > 0 ? draft.CategoryPath[^1].Slug : null)" hidden></div>
+
+                @* Rozetlerin arasındaki ok: biçimi tek yerde kalsın diye seçici bunu kopyalar. *@
+                <template data-caret-template><icon name="caret-right" size="12" class="draft-caret" /></template>
+
+                @if (draft.CategoryPath.Count > 0)
+                {
+                    <div class="draft-category-path" data-category-fallback>
+                        @for (var i = 0; i < draft.CategoryPath.Count; i++)
+                        {
+                            var isLast = i == draft.CategoryPath.Count - 1;
+                            <span class="tag @(isLast ? "tag-accent" : "tag-neutral")">@draft.CategoryPath[i].Name</span>
+                            if (!isLast)
+                            {
+                                <icon name="caret-right" size="12" class="draft-caret" />
+                            }
+                        }
+                        <button class="btn btn-ghost" type="button" data-category-change>değiştir</button>
+                    </div>
+                }
+                <select class="input" id="categoryId" name="categoryId" data-category-select data-category-fallback
+                        hidden="@(draft.CategoryPath.Count > 0)">
+                    <option value="">Kategori seç</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        var id = Model.CategoryIds.TryGetValue(category.Slug, out var value) ? value : Guid.Empty;
+                        var indent = string.Concat(Enumerable.Repeat("— ", category.Depth));
+                        <option value="@id" selected="@(id == draft.CategoryId)">@indent@category.Name</option>
+                    }
+                </select>
+
+                @* Kategori ağacı sayfada gömülü; seviyeler ek istek olmadan gezilir (il→ilçe ile aynı yöntem). *@
+                <script type="application/json" data-categories>
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                        Model.Categories.Select(c => new
+                        {
+                            id = Model.CategoryIds.TryGetValue(c.Slug, out var value) ? value : Guid.Empty,
+                            name = c.Name,
+                            slug = c.Slug
+                        })))
+                </script>
+            </div>
+
+            <div class="field">
+                <label>Ürün durumu</label>
+                <div class="draft-conditions">
+                    @foreach (var condition in conditions)
+                    {
+                        var selected = selectedCondition == condition;
+                        @* Seçili görünüm sunucudan değil CSS'ten gelir (:has(input:checked)) —
+                           yoksa sınıf sayfa yenilenene kadar eski seçimde kalıyordu. *@
+                        <label class="tag tag-outline draft-condition">
+                            <input type="radio" name="condition" value="@((int)condition)" checked="@selected"
+                                   data-preview-source="condition"
+                                   data-label="@Turkish.Condition(condition)" />
+                            @Turkish.Condition(condition)
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="draft-label-row">
+                    <label for="description">Açıklama</label>
+                    @* Öneri künyeye ve benzer ilanlara bakar; metin alana yazılmadan önce gösterilir. *@
+                    <button class="btn btn-ghost draft-suggest" type="button" data-suggest="description"
+                            data-endpoint="/ilan-ver/oneri/aciklama">
+                        <icon name="lightbulb" size="15" />
+                        <span data-suggest-label>Açıklama öner</span>
+                    </button>
+                </div>
+                <textarea class="input" id="description" name="description" rows="5">@draft.Description</textarea>
+                <p class="draft-suggest-note" data-suggest-note="description" hidden></p>
+            </div>
+
+            @if (draft.CategoryFields.Count > 0)
+            {
+                <div class="draft-category-fields">
+                    @foreach (var field in draft.CategoryFields.Where(field => field.Kind != DraftFieldKind.CarPanel))
+                    {
+                        var isConditionalTrim = field.Name == "car.trim";
+                        var hideConditionalTrim = isConditionalTrim && field.Options.Count == 0;
+                        <div class="field @(field.Kind == DraftFieldKind.Checkbox ? "draft-field-check" : "") @(isConditionalTrim ? "car-trim-field" : "")"
+                             hidden="@hideConditionalTrim">
+                            @if (field.Kind == DraftFieldKind.Checkbox)
+                            {
+                                <label class="radio auth-check">
+                                    <input type="checkbox" name="@field.Name" value="true"
+                                           checked="@(field.Value == "true")" />
+                                    <span class="dot"></span>
+                                    @field.Label
+                                </label>
+                            }
+                            else
+                            {
+                                <label for="@field.Name">
+                                    @field.Label
+                                    @if (field.Suffix is not null)
+                                    {
+                                        <span class="draft-suffix">(@field.Suffix)</span>
+                                    }
+                                </label>
+
+                                if (field.Kind == DraftFieldKind.Select)
+                                {
+                                    @* Kayıtlı değer listede yoksa kullanıcı onu "Diğer" ile yazmıştır. *@
+                                    var usesOther = field.UsesOther;
+
+                                    <select class="input" id="@field.Name" name="@field.Name"
+                                            data-choice="@(field.AllowsOther ? field.Name : null)"
+                                            required="@field.Required" disabled="@hideConditionalTrim">
+                                        <option value="">Seç</option>
+                                        @foreach (var option in field.Options)
+                                        {
+                                            <option value="@option.Value" selected="@(option.Value == field.Value)">@option.Label</option>
+                                        }
+                                        @if (field.AllowsOther)
+                                        {
+                                            <option value="@DraftFields.Other" selected="@usesOther">Diğer</option>
+                                        }
+                                    </select>
+
+                                    @if (field.AllowsOther)
+                                    {
+                                        <input class="input draft-other" type="text"
+                                               name="@DraftFields.OtherFieldName(field.Name)"
+                                               value="@(usesOther ? field.Value : null)"
+                                               placeholder="@field.Label yaz"
+                                               aria-label="@field.Label — listede yok"
+                                               data-choice-other="@field.Name" hidden="@(!usesOther)"
+                                               disabled="@hideConditionalTrim" />
+                                    }
+                                }
+                                else
+                                {
+                                    <input class="input" id="@field.Name" name="@field.Name"
+                                           type="@(field.Kind == DraftFieldKind.Number ? "number" : "text")"
+                                           value="@field.Value" placeholder="@field.Placeholder"
+                                           required="@field.Required" />
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (draft.CategoryFields.Any(field => field.Kind == DraftFieldKind.CarPanel))
+                {
+                    var panels = draft.CategoryFields.Where(field => field.Kind == DraftFieldKind.CarPanel).ToList();
+                    var panelModel = new CarPanelDiagramViewModel(
+                        panels.Select(field => new CarPanelItemDto(
+                            field.Name["car.panel.".Length..],
+                            field.Label,
+                            Enum.TryParse<CarPanelCondition>(field.Value, out var condition) ? condition : null))
+                        .ToList(),
+                        Editable: true);
+                    <partial name="_CarPanelDiagram" model="panelModel" />
+                }
+
+                @* Marka → model eşlemesi sayfada gömülü; marka değişince liste ek istek olmadan kurulur. *@
+                @if (Model.PhoneModels.Count > 0)
+                {
+                    <script type="application/json" data-phone-models>
+                        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PhoneModels))
+                    </script>
+                }
+                @if (Model.CarSeries.Count > 0)
+                {
+                    <script type="application/json" data-car-series>
+                        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CarSeries))
+                    </script>
+                    <script type="application/json" data-car-models>
+                        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CarModels))
+                    </script>
+                    <script type="application/json" data-car-trims>
+                        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CarTrims))
+                    </script>
+                }
+            }
+
+        </div>
+
+        <div class="draft-actions">
+            <a class="btn btn-secondary" href="/ilan-ver@(suffix)">
+                <icon name="arrow-left" size="16" />
+                Geri
+            </a>
+            <button class="btn btn-primary draft-next" type="submit">
+                Devam et
+                <icon name="arrow-right" size="16" />
+            </button>
+        </div>
+    </div>
+
+    <partial name="_DraftPreview" model="Model" />
+</form>

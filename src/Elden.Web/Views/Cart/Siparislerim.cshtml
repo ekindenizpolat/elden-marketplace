@@ -1,0 +1,68 @@
+@model IReadOnlyList<Elden.Web.Models.Order>
+@{
+    ViewData["Title"] = "Siparişlerim";
+}
+
+<partial name="_Nav" model="@("")" />
+
+@* Hesap alanının bir ekranı: sol sütun İlanlarım/Favorilerim ile aynı yerde kalsın. *@
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels checkout-panels">
+    <div class="checkout-head">
+        <h3>Siparişlerim</h3>
+        <span class="checkout-note">Satın aldığın ilan hizmetleri</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card elev-sm checkout-empty">
+            <p>Henüz siparişin yok.</p>
+            <a class="btn btn-primary" href="/ilanlarim">İlanlarıma git</a>
+        </div>
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            <div class="card elev-sm checkout-card">
+                <div class="checkout-order-head">
+                    <div>
+                        <strong>@Turkish.Money(order.Total)</strong>
+                        <span class="checkout-note">@Turkish.RelativeTime(order.CreatedAt)</span>
+                    </div>
+                    @* Ödeme durumu rozetle: başarısız sipariş de listede kalır. *@
+                    <span class="tag @(order.Status == Elden.Web.Models.OrderStatus.Odendi ? "tag-accent" : "tag-outline")">
+                        @(order.Status == Elden.Web.Models.OrderStatus.Odendi ? "Ödendi" : "Tamamlanmadı")
+                    </span>
+                </div>
+
+                <ul class="checkout-lines">
+                    @foreach (var line in order.Lines)
+                    {
+                        <li>
+                            <div class="checkout-line-main">
+                                <strong>@line.ProductName</strong>
+                                <span class="checkout-note">@line.DurationDays gün</span>
+                            </div>
+                            <div class="checkout-line-price">@Turkish.Money(line.LineTotal)</div>
+                        </li>
+                    }
+                </ul>
+
+                <div class="checkout-order-foot">
+                    @if (order.MaskedCard is not null)
+                    {
+                        <span class="checkout-note">@order.MaskedCard</span>
+                    }
+                    <span class="checkout-note">Fatura: @order.LegalName</span>
+                    <a class="checkout-note" href="/sepet/tamam/@order.Id">Fişi gör</a>
+                </div>
+            </div>
+        }
+    }
+        </div>
+    </div>
+</main>

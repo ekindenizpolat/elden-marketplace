@@ -1,0 +1,63 @@
+@model ListingSlotViewModel
+@{
+    ViewData["Title"] = "Ek ilan hakkı";
+}
+
+<partial name="_Nav" model="@("")" />
+
+@* Hesap alanının bir ekranı: sol sütun İlanlarım/Favorilerim ile aynı yerde kalsın. *@
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels checkout-panels">
+    <partial name="_Flash" />
+    <partial name="_TestDurationNotice" />
+
+    <div class="checkout-head">
+        <h3>Ek ilan hakkı</h3>
+        <span class="checkout-note">Her kategoride @Elden.Web.Models.ListingAllowance.FreeQuota ilan ücretsiz</span>
+    </div>
+
+    <div class="card elev-sm checkout-card">
+        <p class="checkout-note">@Model.Product.Description</p>
+
+        @* Kota tablosu: kullanıcı hangi dalda ne kadar hakkı kaldığını görmeden almasın. *@
+        <ul class="checkout-lines">
+            @foreach (var quota in Model.Quotas)
+            {
+                <li>
+                    <div class="checkout-line-main">
+                        <strong>@quota.CategoryName</strong>
+                        <span class="checkout-note">
+                            @quota.Published / @quota.Limit ilan kullanıldı@(quota.CanPublish
+                                ? $" · {quota.Remaining} hakkın var"
+                                : " · hakkın doldu")
+                        </span>
+                        @* Süreli hak: ne zaman biteceğini görmeden yenisi alınmasın. *@
+                        @if (quota.NextExpiry is { } expiry)
+                        {
+                            <span class="checkout-note">
+                                İlk biten ek hakkına @Turkish.TimeRemaining(expiry)
+                            </span>
+                        }
+                    </div>
+                    <div class="checkout-line-price">@Turkish.Money(Model.Product.GrossPrice)</div>
+                    <form method="post" action="/ilan-hakki">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="categorySlug" value="@quota.CategorySlug" />
+                        <button class="btn btn-secondary" type="submit">Sepete ekle</button>
+                    </form>
+                </li>
+            }
+        </ul>
+
+        <p class="checkout-note">
+            Ek hak @Elden.Web.Models.ListingAllowance.DefaultDays gün geçerlidir; süresi dolunca kotan
+            eski hâline döner. Süre bitince yayındaki ilanın kaldırılmaz — kota yalnızca yeni ilan
+            açarken bakılır. Satılmış ilanların da kotanı kullanmaya devam eder.
+        </p>
+    </div>
+        </div>
+    </div>
+</main>

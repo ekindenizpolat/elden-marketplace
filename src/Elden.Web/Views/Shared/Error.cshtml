@@ -1,0 +1,44 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+
+    // Hata sayfası _AuthLayout kullanır: içinde nav yok, dolayısıyla konum seçici de yok.
+    // Ortak düzen kullanılsaydı sayfa veritabanına giderdi; veritabanı çöktüğünde hata
+    // sayfasının kendisi de hata verirdi.
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-center">
+    <div class="card auth-card auth-card-step error-card">
+        <a class="auth-brand" href="/" aria-label="Pazarla ana sayfa">
+            <img class="brand-mark" src="~/images/pazarla-mark.png" alt="" />
+            <span class="brand-name">Pazarla</span>
+        </a>
+
+        @if (Model.StatusCode > 0)
+        {
+            <p class="error-code" aria-hidden="true">@Model.StatusCode</p>
+        }
+
+        <div class="auth-heading">
+            <h4>@Model.Title</h4>
+            <p class="auth-sub">@Model.Message</p>
+        </div>
+
+        <div class="error-actions">
+            <a class="btn btn-primary" href="/">Ana sayfaya dön</a>
+            @if (Model.SuggestSearch)
+            {
+                <a class="btn btn-secondary" href="/ara">İlanlara göz at</a>
+            }
+        </div>
+
+        @if (Model.ShowRequestId)
+        {
+            @* Bildirimde bu kimlik verilirse günlükteki istek doğrudan bulunur. *@
+            <p class="error-trace">
+                Bize yazarsan şu kodu ilet: <code>@Model.RequestId</code>
+            </p>
+        }
+    </div>
+</div>

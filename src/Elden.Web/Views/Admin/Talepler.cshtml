@@ -1,0 +1,93 @@
+@model AdminTicketsViewModel
+@{
+    ViewData["Title"] = "Destek talepleri";
+    Layout = "_AdminLayout";
+
+    var filters = new (TicketStatus? Status, string Label)[]
+    {
+        (null, "Tümü"),
+        (TicketStatus.Acik, "Yanıt bekleyen"),
+        (TicketStatus.Yanitlandi, "Yanıtlanmış"),
+        (TicketStatus.Kapali, "Kapalı")
+    };
+
+    string StatusCss(TicketStatus status) => status switch
+    {
+        TicketStatus.Acik => "is-pending",
+        TicketStatus.Yanitlandi => "is-collected",
+        _ => "is-idle"
+    };
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">DENETİM</span>
+        <h1>Destek talepleri</h1>
+        <p>Kullanıcıların yönetime yazdıkları. Yanıt bekleyenler üstte, içlerinde en uzun bekleyen ilk sırada.</p>
+    </div>
+</header>
+
+<section class="admin-mini-stats">
+    <div><span>Yanıt bekleyen</span><strong>@Turkish.Number(Model.OpenCount)</strong></div>
+    <div><span>Listedeki</span><strong>@Turkish.Number(Model.Tickets.Count)</strong></div>
+</section>
+
+<nav class="admin-filters" aria-label="Talep süzgeci">
+    @foreach (var filter in filters)
+    {
+        var href = filter.Status is null ? "/admin/talepler" : $"/admin/talepler?durum={(int)filter.Status}";
+        <a href="@href" aria-current="@(Model.Filter == filter.Status ? "page" : null)">@filter.Label</a>
+    }
+</nav>
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Kuyruk</h2>
+            <p>Talep açıldığı konudan bağımsız olarak tek kuyrukta ilerler.</p>
+        </div>
+    </div>
+
+    @if (Model.Tickets.Count == 0)
+    {
+        <div class="admin-empty">
+            <strong>Bu süzgeçte talep yok</strong>
+            <span>Kuyruk temiz.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Talep</th>
+                        <th>Konu</th>
+                        <th>Kullanıcı</th>
+                        <th>Son hareket</th>
+                        <th>Mesaj</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <tr>
+                            <td class="admin-cell-wrap">
+                                <a class="admin-listing-title" href="/admin/talepler/@ticket.Id">@ticket.Subject</a>
+                                <span class="admin-listing-no">@ticket.Number</span>
+                            </td>
+                            <td>@Turkish.Topic(ticket.Topic)</td>
+                            <td>
+                                <a class="admin-listing-title" href="/admin/kullanicilar/@ticket.UserId">@ticket.UserName</a>
+                            </td>
+                            <td>@Turkish.RelativeTime(ticket.LastMessageAt)</td>
+                            <td>@Turkish.Number(ticket.MessageCount)</td>
+                            <td><span class="admin-status @StatusCss(ticket.Status)">@Turkish.TicketState(ticket.Status)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

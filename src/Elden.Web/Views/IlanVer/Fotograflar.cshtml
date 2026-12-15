@@ -1,0 +1,51 @@
+@model DraftStepViewModel
+@{
+    ViewData["Title"] = Model.IsEditing ? "İlanı düzenle — fotoğraflar" : "İlan ver — fotoğraflar";
+    Layout = "_DraftLayout";
+    ViewData["IlanEditId"] = Model.EditingId;
+
+    var suffix = Model.IsEditing ? $"?ilan={Model.EditingId}" : "";
+}
+
+<partial name="_DraftStepper" model="1" />
+
+<div class="draft-grid">
+    <div class="draft-main">
+        <h3>Önce fotoğraflar</h3>
+        <p class="draft-sub">
+            İyi bir fotoğraf, iyi bir açıklamadan hızlı satar. Gün ışığında, sade bir zeminde çek —
+            kusurları da göster.
+        </p>
+
+        <partial name="_AuthErrors" />
+
+        <div class="draft-dropzone" data-dropzone>
+            <icon name="images" size="28" />
+            <p><strong>Fotoğrafları buraya sürükle</strong> ya da seçmek için tıkla</p>
+            <p class="draft-hint">JPEG, PNG veya WebP · en fazla @DraftService.MaxPhotos fotoğraf</p>
+        </div>
+
+        <div class="draft-actions">
+            @if (Model.IsEditing)
+            {
+                <a class="btn btn-secondary" href="/ilanlarim">
+                    <icon name="arrow-left" size="16" />
+                    Vazgeç
+                </a>
+            }
+            else
+            {
+                <button class="btn btn-secondary" type="button" data-delete-draft>
+                    <icon name="trash" size="16" />
+                    Vazgeç ve taslağı sil
+                </button>
+            }
+            <a class="btn btn-primary draft-next" href="/ilan-ver/detaylar@(suffix)">
+                Devam et
+                <icon name="arrow-right" size="16" />
+            </a>
+        </div>
+    </div>
+
+    <partial name="_DraftPreview" model="Model" />
+</div>

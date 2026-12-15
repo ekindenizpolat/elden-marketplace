@@ -1,0 +1,85 @@
+/* — geri bildirim: uyarı kutuları ve hatalı alanlar —
+   Üç düzenin de (uygulama, hesap, ilan verme) yüklediği tek dosya. Daha önce uyarı
+   biçimi yalnızca auth.css'te vardı; ilan verme akışı, sepet ve profil onu yüklemediği
+   için oralarda hata kutusu biçimsiz düz yazı olarak çıkıyordu.
+
+   Tasarım dilinde hata rengi (kırmızı) yok ve uydurulmuyor. Hatanın ağırlığı renkten
+   değil yapıdan gelir: sol kenardaki kalın şerit, dolu ikon kutusu, 500 ağırlıklı
+   başlık satırı ve girişte tek seferlik kısa bir dikkat hareketi. */
+
+.alert {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text);
+}
+.alert p { margin: 0; }
+.alert p + p { margin-top: var(--space-1); }
+.alert .icon { flex: none; margin-top: 1px; }
+
+/* Bilgi: en sessiz hâl — sayfanın akışını bölmez. */
+.alert-info .icon { color: var(--color-accent-300); }
+
+/* Başarı: aksan konturu, dolgu yok (birincil düğmeyle aynı dil). */
+.alert-success {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.alert-success .icon { color: var(--color-accent-300); }
+
+/* Hata: sayfadaki en yüksek sesli kutu. */
+.alert-error {
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--color-accent);
+  border-left-width: 3px;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  box-shadow: var(--shadow-sm);
+  font-weight: 500;
+}
+.alert-error .icon {
+  margin-top: 0;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  color: var(--color-bg);
+  background: var(--color-accent);
+}
+
+/* Kutu ekrana girdiğinde bir kez kıpırdar: sayfa yeniden yüklendiği için kullanıcı
+   yeni bir şey olduğunu fark etmeyebiliyor. Hareketi kapatanlarda çalışmaz. */
+@media (prefers-reduced-motion: no-preference) {
+  .alert-error { animation: alert-attention 420ms ease-out; }
+}
+
+@keyframes alert-attention {
+  0% { transform: translateY(-4px); opacity: 0; }
+  60% { transform: translateY(1px); opacity: 1; }
+  100% { transform: translateY(0); }
+}
+
+/* — alan düzeyinde hata —
+   Özet kutusu neyin yanlış olduğunu söyler ama uzun formda hangi alan olduğunu
+   göstermez. Sunucudan gelen alan adları betikle işaretlenir (js/feedback.js). */
+
+.input.is-invalid,
+.is-invalid .input,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  /* Gövde metni değil, alanın kendi uyarısı — kontrast için açık ton. */
+  color: var(--color-accent-300);
+}

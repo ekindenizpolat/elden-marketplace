@@ -1,0 +1,41 @@
+@model ConversationRowDto
+
+@{
+    var selected = ViewData["SelectedConversationId"] is Guid id && id == Model.Id;
+    var filter = ViewData["ChatFilter"] as string;
+    var url = string.IsNullOrEmpty(filter) ? $"/mesajlar/{Model.Id}" : $"/mesajlar/{Model.Id}?f={filter}";
+}
+
+<a class="chat-row" href="@url" aria-current="@(selected ? "page" : null)">
+    @if (Model.ListingThumbUrl is { } thumb)
+    {
+        <img class="chat-row-thumb" src="@thumb" alt="" loading="lazy" />
+    }
+    else
+    {
+        <div class="ph-img chat-row-thumb">foto</div>
+    }
+    <div class="chat-row-body">
+        <div class="chat-row-top">
+            <span class="chat-row-name">@Model.CounterpartName</span>
+            @if (Model.UnreadCount > 0)
+            {
+                <span class="chat-row-unread">@Model.UnreadCount</span>
+            }
+            else
+            {
+                <span class="chat-row-when">@Turkish.ChatTime(Model.LastMessageAt)</span>
+            }
+        </div>
+        <div class="chat-row-preview @(Model.UnreadCount > 0 ? "chat-row-preview-unread" : "")">
+            @Model.LastMessagePreview
+        </div>
+        <div class="chat-row-listing">
+            @Model.ListingTitle
+            @if (Model.ListingStatus == ListingStatus.Satildi)
+            {
+                <span class="chat-row-sold">Satıldı</span>
+            }
+        </div>
+    </div>
+</a>

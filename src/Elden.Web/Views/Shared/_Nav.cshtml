@@ -1,0 +1,48 @@
+@model string
+@{
+    // 1b/1d üst çubuğu. Model = arama kutusunun mevcut değeri.
+    var query = Model ?? "";
+}
+
+<nav class="app-nav">
+    <a class="nav-brand" href="/" aria-label="Pazarla ana sayfa">
+        <img class="brand-mark" src="~/images/pazarla-mark.png" alt="" />
+        <span class="brand-name">Pazarla</span>
+    </a>
+
+    @await Component.InvokeAsync("LocationPicker")
+
+    <form class="nav-search" method="get" action="/ara" role="search" data-smart-search>
+        <icon name="magnifying-glass" size="16" class="nav-search-icon" />
+        <input class="input" type="search" name="q" value="@query" data-search-input
+               placeholder="İlan, marka, model veya kategori ara"
+               aria-label="İlan ara" aria-autocomplete="list" aria-expanded="false"
+               aria-controls="search-suggestions" autocomplete="off" />
+        <div class="nav-search-suggestions" id="search-suggestions" role="listbox"
+             data-search-suggestions hidden></div>
+    </form>
+
+    <div class="app-nav-actions">
+        <a class="btn btn-icon btn-secondary" href="/favorilerim" aria-label="Favorilerim">
+            <icon name="heart" size="18" />
+        </a>
+        <a class="btn btn-icon btn-secondary" href="/mesajlar" aria-label="Mesajlar">
+            <icon name="chat-circle" size="18" />
+        </a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @await Component.InvokeAsync("NotificationBell")
+            <a class="btn btn-icon btn-secondary" href="/profil" aria-label="Profilim">
+                <icon name="user" size="18" />
+            </a>
+        }
+        else
+        {
+            <a class="btn btn-secondary" href="/giris">Giriş yap</a>
+        }
+        <a class="btn btn-primary" href="/ilan-ver">
+            <icon name="plus" size="16" />
+            İlan ver
+        </a>
+    </div>
+</nav>

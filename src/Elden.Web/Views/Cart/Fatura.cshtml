@@ -1,0 +1,89 @@
+@model BillingFormViewModel
+@{
+    ViewData["Title"] = "Fatura bilgileri";
+
+    var districts = Model.Provinces.FirstOrDefault(p => p.Name == Model.City)?.Districts ?? [];
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="checkout-page">
+    <div class="checkout-head">
+        <h3>Fatura bilgileri</h3>
+        <span class="checkout-note">Hizmet faturası yasal olarak bu bilgilerle kesilir</span>
+    </div>
+
+    <div class="card elev-sm checkout-card">
+        <partial name="_AuthErrors" />
+
+        <form method="post" action="/sepet/fatura" class="checkout-form" novalidate>
+            @Html.AntiForgeryToken()
+
+            @* Bireysel TCKN (11 hane), kurumsal VKN (10 hane) ister. *@
+            <div class="checkout-field">
+                <span class="filter-field-label">Fatura tipi</span>
+                <div class="checkout-choice">
+                    <label>
+                        <input type="radio" name="Kind" value="Bireysel"
+                               checked="@(Model.Kind == Elden.Web.Models.BillingKind.Bireysel)" />
+                        <span>Bireysel</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="Kind" value="Kurumsal"
+                               checked="@(Model.Kind == Elden.Web.Models.BillingKind.Kurumsal)" />
+                        <span>Kurumsal</span>
+                    </label>
+                </div>
+            </div>
+
+            <label class="checkout-field">
+                <span class="filter-field-label">TC kimlik / vergi numarası</span>
+                <input class="input" name="TaxNumber" inputmode="numeric" maxlength="11"
+                       value="@Model.TaxNumber" autocomplete="off" />
+            </label>
+
+            <label class="checkout-field">
+                <span class="filter-field-label">Ad soyad / unvan</span>
+                <input class="input" name="LegalName" value="@Model.LegalName" autocomplete="name" />
+            </label>
+
+            @* Kurumsalda zorunlu: cari kartı ERP'de vergi dairesi olmadan açılmıyor. *@
+            <label class="checkout-field">
+                <span class="filter-field-label">Vergi dairesi</span>
+                <input class="input" name="TaxOffice" value="@Model.TaxOffice"
+                       placeholder="Kurumsal fatura için gerekli" autocomplete="off" />
+            </label>
+
+            <label class="checkout-field">
+                <span class="filter-field-label">Açık adres</span>
+                <textarea class="input" name="Address" rows="3">@Model.Address</textarea>
+            </label>
+
+            <div class="checkout-row">
+                <label class="checkout-field">
+                    <span class="filter-field-label">İl</span>
+                    <select class="input" name="City" data-location-city data-location-add>
+                        <option value="">Seç…</option>
+                        @foreach (var province in Model.Provinces)
+                        {
+                            <option value="@province.Name" selected="@(province.Name == Model.City)">@province.Name</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="checkout-field">
+                    <span class="filter-field-label">İlçe</span>
+                    <select class="input" name="District" data-location-district data-location-add>
+                        <option value="">Tüm ilçeler</option>
+                        @foreach (var district in districts)
+                        {
+                            <option value="@district" selected="@(district == Model.District)">@district</option>
+                        }
+                    </select>
+                </label>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit">Kaydet ve devam et</button>
+        </form>
+    </div>
+</main>

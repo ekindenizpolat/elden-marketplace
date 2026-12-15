@@ -1,0 +1,172 @@
+@model CarPanelDiagramViewModel
+@{
+    string Condition(string key) => Model.Panels.First(panel => panel.Key == key).Condition?.ToString() ?? "Unset";
+    string Label(string key) => Model.Panels.First(panel => panel.Key == key).Label;
+    string Code(string key) => Model.Panels.First(panel => panel.Key == key).Condition switch
+    {
+        CarPanelCondition.Original => "O",
+        CarPanelCondition.LocallyPainted => "L",
+        CarPanelCondition.Painted => "B",
+        CarPanelCondition.Replaced => "D",
+        _ => ""
+    };
+    var groups = new[]
+    {
+        (CarPanelCondition.Original, "Orijinal"),
+        (CarPanelCondition.LocallyPainted, "Lokal boyalı"),
+        (CarPanelCondition.Painted, "Boyalı"),
+        (CarPanelCondition.Replaced, "Değişen")
+    };
+}
+
+<section class="panel-diagram @(Model.Editable ? "panel-diagram-edit" : "panel-diagram-readonly")"
+         data-panel-editor="@(Model.Editable ? "true" : null)">
+    <header class="panel-diagram-head">
+        <div>
+            <h4>Boyalı veya değişen parçalar</h4>
+            @if (Model.Editable)
+            {
+                <p>Şemadan bir parçaya dokun, ardından durumunu seç.</p>
+            }
+        </div>
+        @if (Model.Editable)
+        {
+            <span class="car-panel-progress"><strong data-panel-count>@Model.Completed</strong>/@Model.Panels.Count tamamlandı</span>
+        }
+    </header>
+
+    <div class="panel-legend" aria-label="Parça durumları">
+        @foreach (var (condition, label) in groups)
+        {
+            <span data-condition="@condition"><i></i>@label</span>
+        }
+    </div>
+
+    <div class="panel-diagram-layout">
+        <div class="panel-car-wrap">
+            <svg class="panel-car" viewBox="0 0 620 700" role="img" aria-label="Araç ekspertiz parça şeması">
+                <defs>
+                    <filter id="carShadow" x="-20%" y="-15%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="5" stdDeviation="6" flood-opacity=".12" />
+                    </filter>
+                </defs>
+
+                <g class="panel-exploded-frame" filter="url(#carShadow)" aria-hidden="true">
+                    <path d="M235 67 Q310 39 385 67 L399 225 Q417 283 414 369 L399 550 Q391 610 372 632 Q310 655 248 632 Q229 610 221 550 L206 369 Q203 283 221 225 Z" />
+                    <path d="M87 122 Q142 91 187 110 L199 225 Q214 280 215 350 L205 545 Q178 592 139 611 L105 598 L91 518 L91 180 Z" />
+                    <path d="M533 122 Q478 91 433 110 L421 225 Q406 280 405 350 L415 545 Q442 592 481 611 L515 598 L529 518 L529 180 Z" />
+                </g>
+
+                <g class="panel-part" data-panel="frontBumper" data-condition="@Condition("frontBumper")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("frontBumper")">
+                    <path d="M226 28 H394 Q405 28 405 40 V72 Q405 83 394 83 H226 Q215 83 215 72 V40 Q215 28 226 28 Z" />
+                    <text class="panel-code" x="310" y="62">@Code("frontBumper")</text>
+                </g>
+                <g class="panel-bumper-details" aria-hidden="true">
+                    <path d="M232 43 h38 l13 22 h-42 q-9 0-9-9z" /><path d="M388 43 h-38 l-13 22 h42 q9 0 9-9z" />
+                </g>
+
+                <g class="panel-part" data-panel="hood" data-condition="@Condition("hood")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("hood")">
+                    <path d="M235 103 Q310 76 385 103 L394 236 Q310 209 226 236 Z" />
+                    <text class="panel-code" x="310" y="171">@Code("hood")</text>
+                </g>
+                <g class="panel-glass" aria-hidden="true">
+                    <path d="M228 247 Q310 220 392 247 L378 338 Q310 326 242 338 Z" />
+                    <path d="M242 461 Q310 474 378 461 L392 531 Q310 557 228 531 Z" />
+                </g>
+                <g class="panel-part" data-panel="roof" data-condition="@Condition("roof")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("roof")">
+                    <path d="M246 347 Q310 335 374 347 L374 451 Q310 463 246 451 Z" />
+                    <text class="panel-code" x="310" y="405">@Code("roof")</text>
+                </g>
+                <g class="panel-part" data-panel="trunk" data-condition="@Condition("trunk")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("trunk")">
+                    <path d="M228 541 Q310 568 392 541 L386 610 Q310 635 234 610 Z" />
+                    <text class="panel-code" x="310" y="592">@Code("trunk")</text>
+                </g>
+                <g class="panel-part" data-panel="rearBumper" data-condition="@Condition("rearBumper")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("rearBumper")">
+                    <path d="M226 634 H394 Q405 634 405 646 V677 Q405 688 394 688 H226 Q215 688 215 677 V646 Q215 634 226 634 Z" />
+                    <text class="panel-code" x="310" y="669">@Code("rearBumper")</text>
+                </g>
+                <g class="panel-bumper-details" aria-hidden="true">
+                    <rect x="232" y="649" width="38" height="21" rx="9" /><rect x="350" y="649" width="38" height="21" rx="9" />
+                </g>
+
+                <g class="panel-part" data-panel="leftFrontFender" data-condition="@Condition("leftFrontFender")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("leftFrontFender")">
+                    <path d="M87 111 Q128 93 166 109 L183 208 Q148 195 112 207 L87 190 Z" />
+                    <text class="panel-code" x="124" y="157">@Code("leftFrontFender")</text>
+                </g>
+                <g class="panel-part" data-panel="leftFrontDoor" data-condition="@Condition("leftFrontDoor")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("leftFrontDoor")">
+                    <path d="M87 213 Q126 190 165 212 Q195 255 204 344 L87 319 Z" />
+                    <text class="panel-code" x="130" y="270">@Code("leftFrontDoor")</text>
+                </g>
+                <g class="panel-part" data-panel="leftRearDoor" data-condition="@Condition("leftRearDoor")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("leftRearDoor")">
+                    <path d="M87 328 L204 354 Q201 428 169 471 Q128 490 87 467 Z" />
+                    <text class="panel-code" x="130" y="405">@Code("leftRearDoor")</text>
+                </g>
+                <g class="panel-part" data-panel="leftRearFender" data-condition="@Condition("leftRearFender")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("leftRearFender")">
+                    <path d="M87 478 Q126 491 166 477 L181 572 L155 604 H105 L87 581 Z" />
+                    <text class="panel-code" x="126" y="546">@Code("leftRearFender")</text>
+                </g>
+
+                <g class="panel-part" data-panel="rightFrontFender" data-condition="@Condition("rightFrontFender")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("rightFrontFender")">
+                    <path d="M533 111 Q492 93 454 109 L437 208 Q472 195 508 207 L533 190 Z" />
+                    <text class="panel-code" x="496" y="157">@Code("rightFrontFender")</text>
+                </g>
+                <g class="panel-part" data-panel="rightFrontDoor" data-condition="@Condition("rightFrontDoor")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("rightFrontDoor")">
+                    <path d="M533 213 Q494 190 455 212 Q425 255 416 344 L533 319 Z" />
+                    <text class="panel-code" x="490" y="270">@Code("rightFrontDoor")</text>
+                </g>
+                <g class="panel-part" data-panel="rightRearDoor" data-condition="@Condition("rightRearDoor")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("rightRearDoor")">
+                    <path d="M533 328 L416 354 Q419 428 451 471 Q492 490 533 467 Z" />
+                    <text class="panel-code" x="490" y="405">@Code("rightRearDoor")</text>
+                </g>
+                <g class="panel-part" data-panel="rightRearFender" data-condition="@Condition("rightRearFender")" tabindex="@(Model.Editable ? "0" : null)" aria-label="@Label("rightRearFender")">
+                    <path d="M533 478 Q494 491 454 477 L439 572 L465 604 H515 L533 581 Z" />
+                    <text class="panel-code" x="494" y="546">@Code("rightRearFender")</text>
+                </g>
+
+                <g class="panel-round-wheels" aria-hidden="true">
+                    <circle cx="88" cy="215" r="44" /><circle cx="532" cy="215" r="44" />
+                    <circle cx="88" cy="478" r="44" /><circle cx="532" cy="478" r="44" />
+                </g>
+            </svg>
+        </div>
+
+        <div class="panel-diagram-side">
+            @if (Model.Editable)
+            {
+                <div class="panel-current" data-panel-current>
+                    <span>Önce şemadan bir parça seç</span>
+                </div>
+                <div class="panel-status-buttons" role="group" aria-label="Seçili parçanın durumu">
+                    @foreach (var (condition, label) in groups)
+                    {
+                        <button type="button" data-panel-status="@condition"><i></i>@label</button>
+                    }
+                </div>
+                @foreach (var panel in Model.Panels)
+                {
+                    <input type="hidden" name="car.panel.@panel.Key" value="@panel.Condition" data-panel-input="@panel.Key" />
+                }
+            }
+            else
+            {
+                <div class="panel-summary">
+                    @if (Model.Completed == 0)
+                    {
+                        <p class="panel-summary-empty">Bu ilan için parça detayları belirtilmemiş.</p>
+                    }
+                    @foreach (var (condition, label) in groups)
+                    {
+                        var matching = Model.Panels.Where(panel => panel.Condition == condition).ToList();
+                        if (matching.Count > 0)
+                        {
+                            <div class="panel-summary-group" data-condition="@condition">
+                                <h5><i></i>@label <span>@matching.Count</span></h5>
+                                <p>@string.Join(", ", matching.Select(panel => panel.Label))</p>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

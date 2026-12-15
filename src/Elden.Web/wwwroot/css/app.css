@@ -1,0 +1,1536 @@
+/* Tasarım tuvalinden gelen, nocturne.css'te bulunmayan bileşenler (README'de listeli):
+   .lc ilan kartı · .ph-img görsel yer tutucu · .fav kalp düğmesi · .px fiyat · .tt başlık
+   · .g4/.g3 ızgara · .sb/.sbh filtre sütunu. Ölçüler 1b ve 1d bloklarından birebir. */
+
+:root {
+  /* Tuvalde tanımlı, token karşılığı olmayan yüzeyler. Sabit değer yazılmaz: hepsi
+     zemin ve aksan token'larından türetilir, böylece palet değişince birlikte döner
+     (sabit yazıldıklarında açık temada koyu kalıp metni okunmaz hâle getiriyorlardı). */
+  --ph-stripe-a: color-mix(in srgb, var(--color-text) 9%, var(--color-bg));
+  --ph-stripe-b: color-mix(in srgb, var(--color-text) 4%, var(--color-bg));
+  --spec-cell: var(--color-surface);
+  --hero-glow: color-mix(in srgb, var(--brand-teal) 16%, transparent);
+  --panel-raised: var(--color-surface);                                   /* 1a alt CTA şeridi */
+  --panel-soft: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg));  /* 1h seçili sohbet */
+  --bubble-mine: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg)); /* 1h benim balonum */
+}
+
+/* — üst çubuk — */
+/* Şerit tam genişlikte kalır (alt çizgi ve gölge kenara kadar gider), ama içindekiler
+   sayfa içeriğiyle aynı kolona hizalanır: geniş ekranda logo ve düğmeler kenarlara
+   savrulmaz. Dar ekranda padding 30px'e düşer. */
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: none;
+  min-height: 72px;
+  margin: 0;
+  /* 48px, içerik kolonunun payıyla aynı (.home-cats: calc(100% - 96px)) — dar ekranda
+     logo ile alttaki kartlar aynı hizada başlar, geniş ekranda ikisi de 1320'de ortalanır. */
+  padding: 16px max(48px, calc((100% - 1320px) / 2));
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-teal) 18%, var(--color-divider));
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  box-shadow:
+    0 16px 44px color-mix(in srgb, var(--brand-blue) 10%, transparent),
+    0 7px 24px color-mix(in srgb, var(--brand-green) 8%, transparent);
+}
+
+/* Ana sayfadaki kategori ve ürün alanları, üst bardan bağımsız dar bir içerik kolonunda durur. */
+.home-strip-head,
+.home-strip,
+.home-cta {
+  width: calc(100% - 96px);
+  max-width: 1320px;
+  margin-right: auto;
+  margin-left: auto;
+}
+.app-nav .nav-brand { text-decoration: none; }
+
+.nav-search { flex: 1; max-width: 560px; position: relative; }
+.nav-search input { padding-left: 32px; min-height: 38px; }
+.nav-search .nav-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-neutral-600);
+  pointer-events: none;
+}
+.nav-search-suggestions {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(620px, 100%);
+  padding: 6px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-lg);
+}
+.nav-search-suggestions[hidden] { display: none; }
+.nav-search-option {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.nav-search-option:hover,
+.nav-search-option[data-active] {
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg));
+}
+.nav-search-option-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg));
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.nav-search-option-copy { min-width: 0; display: grid; gap: 2px; }
+.nav-search-option-label {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-search-option-detail {
+  overflow: hidden;
+  color: var(--color-neutral-600);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* — konum seçici (nav) — details/summary: açılması için betik gerekmiyor — */
+.location-picker { position: relative; flex: none; }
+.location-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+.location-trigger::-webkit-details-marker { display: none; }
+.location-trigger:hover { background: var(--panel-raised); }
+.location-trigger-label {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.location-caret { color: var(--color-neutral-600); }
+.location-picker[open] .location-caret { transform: rotate(180deg); }
+
+.location-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 250px;
+  padding: 14px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-md);
+}
+.location-menu form { display: grid; gap: 10px; }
+.location-field { display: grid; gap: 4px; }
+.location-field > span {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.location-field select:disabled { opacity: 0.55; }
+.location-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+/* — görsel yer tutucu — gerçek <img> gelince silinecek — */
+.ph-img {
+  background: repeating-linear-gradient(135deg,
+    var(--ph-stripe-a) 0 7px, var(--ph-stripe-b) 7px 14px);
+  display: grid;
+  place-items: center;
+  font: 10px/1 ui-monospace, Menlo, monospace;
+  color: var(--color-neutral-700);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* — ilan kartı — */
+.lc {
+  position: relative;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.lc:hover { box-shadow: 0 0 0 1px var(--color-accent); }
+.lc-media { position: relative; }
+.lc-media .ph-img { aspect-ratio: 1; }
+.lc-cover { aspect-ratio: 1; width: 100%; object-fit: cover; }
+.lc-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; }
+
+/* Kartın tamamı bağlantı; kalp ayrı düğme kalsın diye örtü ::after ile veriliyor
+   (iç içe <a> yok — erişilebilirlik notu). */
+.lc-link { text-decoration: none; color: inherit; }
+.lc-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.lc:focus-within { box-shadow: 0 0 0 1px var(--color-accent); }
+
+.px { font-weight: 600; font-size: 17px; line-height: 1.1; }
+.tt { font-size: 13px; line-height: 1.35; color: var(--color-text); }
+
+.fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.fav:hover { color: var(--color-accent); border-color: var(--color-accent); }
+.fav[disabled] { cursor: default; opacity: 0.45; }
+/* Favorilenmiş kalp — tuvalde dolu ikon + aksan renk (1i). */
+.fav[data-favorited="true"] { color: var(--color-accent); border-color: var(--color-accent); }
+
+/* — ızgaralar — */
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+/* — arama düzeni (1b) — */
+/* İçerik kolonu nav ve ana sayfa şeritleriyle aynı: geniş ekranda 1320'de ortalanır,
+   dar ekranda 48px pay bırakır. Eskiden kapak yoktu, sonuçlar ekran kenarına dayanıyordu. */
+.search-layout {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  width: calc(100% - 96px);
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.filter-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px 20px;
+  border-right: 1px solid var(--color-divider);
+}
+/* Bölümler formun içinde: 1b'deki 22px aralık sütunun kendisinden değil, formdan gelir. */
+.filter-sidebar form,
+.filter-category { display: flex; flex-direction: column; gap: 22px; }
+
+/* Kategori bölümü bir form alanı değil, gezinme: dal listesi + üstünde nerede olunduğunu
+   söyleyen iz. Ölçüler sütunun geri kalanıyla aynı (13px satır, 7px aralık). */
+.filter-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 10px;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.filter-trail a { color: inherit; text-decoration: none; }
+.filter-trail a:hover { color: var(--color-text); }
+.filter-trail-current { color: var(--color-text); }
+.filter-branch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.filter-branch:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.filter-branch .icon { color: var(--color-neutral-500); flex: none; }
+
+/* Marka listesi uzun olabilir (otomobilde 40+ marka) — kendi içinde kayar. */
+.filter-scroll { max-height: 188px; overflow-y: auto; }
+.filter-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+.sbh {
+  margin: 0 0 10px;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.sb {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+}
+.sb label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+/* Filtre onay kutusu — 15px kare, işaretliyken aksan dolgulu. */
+.fbox {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+  border-radius: 4px;
+  color: var(--color-bg);
+}
+.sb input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.sb input:checked + .fbox { border-color: var(--color-accent); background: var(--color-accent); }
+.sb input:checked + .fbox .icon { display: block; }
+.fbox .icon { display: none; }
+.sb label:hover .fbox { border-color: var(--color-accent); }
+.sb input:focus-visible + .fbox { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.filter-price { display: flex; gap: 8px; }
+.filter-range { width: 100%; accent-color: var(--color-accent); }
+.filter-note { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+/* — süzgeçteki seçili konumlar — birden çok il/ilçe aynı anda seçilebilir — */
+.filter-places { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.filter-places li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.filter-places li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filter-places a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-neutral-600);
+  text-decoration: none;
+}
+.filter-places a:hover { background: var(--panel-raised); color: var(--color-text); }
+
+.filter-field { display: grid; gap: 4px; }
+.filter-field-label {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.filter-field select:disabled { opacity: 0.55; }
+
+/* Izgara hücresi varsayılan olarak içeriğinin min-content genişliğinden dar olamaz;
+   min-width sıfırlanmazsa başlık satırı sütunu dışarı taşırır. */
+.results { padding: 22px 28px 34px; min-width: 0; }
+.results-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.results-head h3 { margin: 0; }
+.results-count { font-size: 13px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.results-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.results-tools select { width: auto; min-height: 34px; }
+.results-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.results-chips a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.results-empty { padding: var(--space-8) 0; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.results-more { display: flex; justify-content: center; margin-top: 26px; }
+
+/* Görünüm anahtarındaki ikon-only seçenekler */
+.seg-opt-icon { padding: 7px 10px; }
+
+/* — satır görünümü (1c'nin liste yarısı) — */
+.lc-row { flex-direction: row; gap: 14px; padding: 12px; }
+.lc-row .ph-img { width: 150px; height: 110px; border-radius: 6px; flex: none; }
+.lc-row-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.lc-row-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.lc-row .px { font-size: 19px; }
+.lc-row-title { font-size: 14px; }
+.lc-row-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lc-row-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+.results-rows { display: flex; flex-direction: column; gap: 12px; }
+
+/* — ilan detayı (1d) — */
+/* İlan detayı dar bir içerik kolonunda durur: geniş ekranda satır uzunluğu okunur kalsın,
+   künye ile satıcı kartı birbirinden kopmasın. İz de aynı kolona hizalanır. */
+.detail-crumbs,
+.detail-grid { max-width: 1420px; margin-inline: auto; }
+
+.detail-crumbs {
+  padding: 16px 28px 0;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.detail-crumbs a { color: inherit; text-decoration: none; }
+.detail-crumbs a:hover { color: var(--color-accent); }
+.detail-crumbs span { opacity: 0.4; margin: 0 4px; }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  padding: 16px 28px 34px;
+}
+
+.detail-title-tight { margin: 0 0 6px; }
+
+/* Künyesi olan kategorilerde (otomobil, telefon) galeri ve künye aynı satırda durur.
+   Künye, pazar yeri ilanlarındaki gibi etiket/değer satırlarından oluşur; dar
+   kutucuklara bölünmez. */
+.detail-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  align-items: start;
+}
+.detail-overview .detail-hero {
+  aspect-ratio: 4 / 3;
+  max-height: 560px;
+}
+.detail-summary {
+  min-width: 0;
+  max-height: 650px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+}
+.detail-summary-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 4px 2px 13px;
+  border-bottom: 1px solid var(--color-divider);
+  font-size: 13px;
+}
+.detail-summary-price strong {
+  color: var(--color-accent);
+  font-size: 24px;
+  line-height: 1.2;
+  text-align: right;
+}
+.detail-summary-note {
+  margin-top: 7px;
+  text-align: right;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.detail-summary-specs { margin: 6px 0 0; }
+.detail-summary-spec {
+  display: grid;
+  grid-template-columns: minmax(90px, 42%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.detail-summary-spec dt {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--color-text) 72%, transparent);
+}
+.detail-summary-spec dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Galeri sayfayı yutmasın: oran korunur ama yükseklik sınırlanır, taşan kısmı kırpılır. */
+.detail-hero {
+  aspect-ratio: 16 / 10;
+  max-height: 380px;
+  border-radius: 10px;
+  width: 100%;
+  object-fit: cover;
+}
+.detail-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.detail-thumbs .detail-thumb, .detail-thumbs .ph-img { max-height: 92px; }
+.detail-thumbs .ph-img { aspect-ratio: 1; border-radius: 6px; }
+.detail-thumbs .ph-img[data-current] { box-shadow: 0 0 0 1px var(--color-accent); }
+
+.detail-thumb {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+.detail-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.detail-thumb[data-current] { box-shadow: 0 0 0 1px var(--color-accent); }
+
+.detail-title { margin: 26px 0 8px; font-size: 27px; }
+.detail-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+
+.detail-specs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--color-divider);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.detail-spec { background: var(--spec-cell); padding: 12px 14px; }
+/* Künye hücresi beyazdan biraz koyu bir yüzeyde durur; etiket bir tık daha koyu olmalı. */
+.detail-spec dt { font-size: 11px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.detail-spec dd { font-size: 14px; margin: 3px 0 0; }
+
+.detail-description {
+  font-size: 14px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  max-width: 640px;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+.detail-aside { display: flex; flex-direction: column; gap: 14px; }
+.detail-price { font-weight: 600; font-size: 32px; line-height: 1; }
+.detail-price-note { font-size: 12px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+
+/* Satılmış ilan: aksan yalnız kenar çizgisinde ve ikonda — bağlantıyla gelen durumu görsün. */
+.detail-sold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.detail-sold .icon { color: var(--color-accent); flex: none; }
+.detail-actions { display: flex; gap: 8px; }
+.detail-actions .btn { flex: 1; }
+.detail-aside .btn-block { padding: 11px; margin: 0; }
+
+.seller-row { display: flex; gap: 12px; align-items: center; }
+.seller-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-100);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.seller-name { font-size: 15px; }
+.seller-since { font-size: 12px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.seller-rating { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.seller-stars { color: var(--color-accent); display: inline-flex; }
+.seller-muted { color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.seller-stats { font-size: 12px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.seller-link { font-size: 13px; text-decoration: none; }
+
+.detail-map { height: 120px; border-radius: 6px; }
+.detail-map-note { font-size: 12px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.detail-safety {
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 0 4px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+.similar-heading { margin: 0 0 10px; }
+.similar .ph-img { aspect-ratio: 4 / 3; }
+.similar .lc-body { padding: 10px 12px; }
+.similar .px { font-size: 15px; }
+.similar .tt { font-size: 12px; }
+
+/* — satıcı profili (1g) — ölçüler tuvaldeki 1g bloğundan */
+.seller-head { padding: 32px 28px 0; display: flex; gap: 22px; align-items: flex-start; }
+.seller-head-avatar {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-100);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  flex: none;
+}
+.seller-head-body { flex: 1; }
+.seller-head-body h2 { margin: 0 0 6px; font-size: 28px; }
+.seller-head-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.seller-head-meta .icon { vertical-align: -2px; }
+.seller-head-rating { color: var(--color-accent-300); display: inline-flex; align-items: center; gap: 4px; }
+.seller-head-bio {
+  margin: 12px 0 0;
+  font-size: 14px;
+  max-width: 560px;
+  color: color-mix(in srgb, var(--color-text) 75%, transparent);
+}
+
+.seller-stats {
+  display: flex;
+  gap: 1px;
+  background: var(--color-divider);
+  margin: 24px 28px 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.seller-stat { flex: 1; background: var(--spec-cell); padding: 14px 16px; }
+.seller-stat-value { font-weight: 600; font-size: 20px; }
+.seller-stat-label { font-size: 12px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+
+.seller-grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; padding: 22px 28px 34px; }
+.seller-grid-head { display: flex; gap: 20px; padding-bottom: 12px; }
+.seller-grid-head h3 { margin: 0; font-size: 18px; }
+.seller-grid .ph-img, .seller-grid .lc-cover { aspect-ratio: 4 / 3; }
+
+.seller-reviews { display: flex; flex-direction: column; gap: 12px; }
+.seller-reviews .sbh { margin: 0; }
+.seller-review { padding: 14px; gap: 8px; }
+.seller-review-top { display: flex; justify-content: space-between; align-items: center; }
+.seller-review-author { font-size: 13px; }
+.seller-review-stars { color: var(--color-accent-300); font-size: 12px; letter-spacing: 1px; }
+.seller-review p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.seller-review-when { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.seller-reviews-empty { font-size: 13px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+
+/* — profil (/profil) — tuvalde karşılığı yok; 1g'nin başlık dili + Nocturne kartları.
+   Sayfa geniş ekranda yayılmaz: içerik 880 px'te durur, bölümler sol sütundan seçilir. */
+.profile-page { padding: 22px 28px 34px; }
+.profile-shell {
+  max-width: 880px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 208px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* İlanlarım, favorilerim ve mesajlarım aynı sütunu taşır ama tablo/ızgara için yer ister:
+   orada kabuk genişler ama yayılmaz — profil gibi ortada durur, yalnız sınırı daha uzaktır. */
+.profile-shell-wide { max-width: 1280px; }
+/* Sohbet ekranı tam yüksekliktedir (100vh - üst çubuk): kabuk kendi boşluğunu bırakmaz,
+   sol sütun kendi payını alır — yoksa sayfa dikey kayar. */
+.profile-page-flush { padding: 0; }
+.profile-page-flush .profile-sidebar { padding: 22px 0 22px 28px; top: 0; }
+.profile-shell > .chat-layout { min-width: 0; }
+
+/* — sol sütun — */
+/* min-width:0 olmadan dar ekranda yatay şerit ızgarayı kendi genişliğine zorlar. */
+.profile-sidebar { position: sticky; top: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.profile-identity { display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.profile-side-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-100);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex: none;
+}
+.profile-identity-body { min-width: 0; }
+.profile-identity-name {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile-identity-meta { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+
+.profile-nav { display: flex; flex-direction: column; gap: 2px; }
+/* Çıkış düğmesi bir formun içinde durur; kuşatan form yerleşimi bozmasın. */
+.profile-nav form { display: flex; }
+.profile-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.profile-nav-item:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.profile-nav-item .icon { color: var(--color-neutral-500); flex: none; }
+/* Seçili bölüm: aksan yalnız kenar çizgisinde ve ikonda — gövde metni okunur kalsın. */
+.profile-nav-item[aria-current="page"] {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+.profile-nav-item[aria-current="page"] .icon { color: var(--color-accent); }
+.profile-nav-label { flex: 1; min-width: 0; }
+.profile-nav-count { font-size: 12px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+/* Fiyatı değişen favori rozeti: aksan küçük bir rozette, gövde metninde değil. */
+.profile-nav-alert {
+  flex: none;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: calc(var(--radius-md) * 0.75);
+  background: var(--color-accent-800);
+  color: var(--color-accent-100);
+}
+.profile-nav-sep { height: 1px; margin: 8px 12px; background: var(--color-divider); }
+.profile-nav-logout { color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+
+/* — sağ sütun — */
+.profile-panels { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.profile-card { padding: 16px; gap: 12px; }
+.profile-card h3 { margin: 0; font-size: 16px; }
+.profile-form { display: flex; flex-direction: column; gap: 12px; }
+.profile-hint { margin: 0; font-size: 12px; color: color-mix(in srgb, var(--color-text) 65%, transparent); line-height: 1.5; }
+.profile-save { align-self: flex-start; }
+
+.profile-avatar-row { display: flex; align-items: center; gap: 14px; }
+.profile-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-100);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex: none;
+}
+.profile-avatar-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.profile-avatar-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+/* .btn'in inline-flex'i tarayıcının [hidden] kuralını yener — geri al. */
+.btn[hidden] { display: none; }
+.profile-avatar-note { margin: 0; font-size: 12px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.profile-avatar-note[data-error] { color: var(--color-accent-700); }
+
+/* Baş harf halkasının yerini fotoğraf alınca çerçeve aynı kalır, görsel kırpılır. */
+.avatar-photo { object-fit: cover; }
+
+.profile-facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.profile-facts dt { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.profile-facts dd { margin: 3px 0 0; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.profile-verify { font-size: 10px; }
+
+/* Yerleşik <dialog>: odak tuzağı, Esc ve arka plan engeli tarayıcıdan gelir. */
+.profile-dialog { border: 0; padding: var(--space-4); }
+/* .dialog'un display:flex'i tarayıcının "kapalıyken gizle" kuralını yener — geri al.
+   Yoksa pencere sayfa açılışında da, Vazgeç'ten sonra da ekranda kalır. */
+.profile-dialog:not([open]) { display: none; }
+.profile-dialog::backdrop { background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent); }
+
+/* — favoriler (1i) — ölçüler tuvaldeki 1i bloğundan */
+.fav-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.fav-head h3 { margin: 0; }
+.fav-count { font-size: 13px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.fav-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.fav-chips a { text-decoration: none; cursor: pointer; }
+
+.fav-card .ph-img, .fav-card .lc-cover { aspect-ratio: 4 / 3; }
+.fav-price-row { display: flex; align-items: baseline; gap: 8px; }
+.fav-old { font-size: 12px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.fav-change { position: absolute; left: 8px; bottom: 8px; z-index: 2; }
+
+/* Fiyatı değişmiş ama henüz görülmemiş favori: gölge halkası aksana döner. */
+.fav-card-new { box-shadow: 0 0 0 1px var(--color-accent); }
+
+/* Satılmış/süresi dolmuş kart: %55 opaklık + örtü (tasarım notu). */
+.lc-sold { opacity: 0.55; }
+.lc-sold-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* — ana sayfa kategori bandı — */
+.home-category-section {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-height: 64px;
+  /* Bant tam genişlikte kalır (alt çizgi nav'ınki gibi ekranı boydan boya geçsin),
+     içeriği ise nav ile aynı 1320'lik kolona oturur — ikisi üst üste hizalı durur. */
+  padding: 10px max(48px, calc((100% - 1320px) / 2));
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-bg);
+  position: relative;
+  z-index: 5;
+}
+.home-all-categories { position: relative; flex: none; }
+.home-all-trigger {
+  min-height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.home-all-trigger:hover,
+.home-all-categories:focus-within .home-all-trigger { border-color: var(--brand-teal); }
+.home-all-caret { margin-left: 4px; transition: transform 150ms ease; }
+.home-all-categories:hover .home-all-caret,
+.home-all-categories:focus-within .home-all-caret { transform: rotate(180deg); }
+.home-category-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 300px;
+  padding: 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
+}
+.home-all-categories:hover .home-category-menu,
+.home-all-categories:focus-within .home-category-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.home-category-menu-item { position: relative; }
+.home-category-menu-item > a,
+.home-category-menu > a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 10px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.home-category-menu-item > a:hover,
+.home-category-menu-item:focus-within > a,
+.home-category-menu > a:hover { background: var(--color-surface); }
+.home-category-menu .home-category-menu-all {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--color-divider);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  color: var(--brand-blue);
+  font-weight: 600;
+}
+.home-category-menu-copy { min-width: 0; flex: 1; }
+.home-category-menu-arrow { flex: none; color: var(--color-muted); }
+.home-category-submenu {
+  position: absolute;
+  top: -8px;
+  left: calc(100% - 2px);
+  width: 300px;
+  padding: 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-6px);
+  transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
+  z-index: 2;
+}
+.home-category-menu-item:hover > .home-category-submenu,
+.home-category-menu-item:focus-within > .home-category-submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+.home-category-menu-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--brand-blue);
+  background: color-mix(in srgb, var(--brand-blue) 8%, var(--color-bg));
+}
+.home-category-menu strong { display: block; font-size: 14px; }
+.home-category-menu small {
+  display: block;
+  margin-top: 1px;
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+  font-size: 11px;
+}
+.home-popular-categories {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.home-popular-categories::-webkit-scrollbar { display: none; }
+.home-popular-categories a {
+  flex: none;
+  color: var(--color-text);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-popular-categories a:hover { color: var(--brand-blue); }
+
+.home-strip-head { padding: 30px 28px 10px; display: flex; align-items: baseline; gap: 12px; }
+.home-strip-head h3 { margin: 0; }
+.home-strip-note { font-size: 12px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.home-strip-more { margin-left: auto; font-size: 13px; text-decoration: none; }
+.home-strip { padding: 0 28px; }
+.home-strip .ph-img, .home-strip .lc-cover { aspect-ratio: 4 / 3; }
+.home-strip-last { padding-bottom: 34px; }
+.home-strip-empty {
+  padding: 0 28px;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+/* — konum seçilmemişken "Yakınında" yerine duran çağrı — */
+.home-location-prompt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 96px);
+  max-width: 1320px;
+  margin: 30px auto 0;
+  padding: 16px 18px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--panel-raised);
+}
+.home-location-prompt > icon, .home-location-prompt svg { color: var(--color-accent-300); }
+.home-location-prompt strong { font-weight: 500; }
+.home-location-prompt p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+.home-cta {
+  padding: 26px 28px 34px;
+  background: var(--panel-raised);
+  border-top: 1px solid var(--color-divider);
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+.home-cta > div { flex: 1; }
+.home-cta h4 { margin: 0 0 4px; }
+.home-cta p { margin: 0; font-size: 13px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.home-cta .btn { padding: 10px 20px; }
+
+/* — ilanlarım (1j) — ölçüler tuvaldeki 1j bloğundan */
+
+/* .ml-flash kaldırıldı: geri bildirim kutuları artık ortak (.alert, feedback.css).
+   Eski hâli başarı ile başarısızlığı aynı biçimde basıyordu; kutuların arasını da
+   kapsayıcıların kendi gap'i veriyor. */
+
+.ml-tabs {
+  display: flex;
+  gap: 20px;
+  padding: 18px 0 0;
+  border-bottom: 1px solid var(--color-divider);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.ml-tab {
+  padding-bottom: 10px;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--color-text) 72%, transparent);
+}
+.ml-tab:hover { color: var(--color-text); }
+.ml-tab[aria-current="page"] {
+  color: var(--color-accent-300);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+.ml-listing { display: flex; gap: 10px; align-items: center; }
+.ml-thumb { width: 46px; height: 36px; border-radius: 5px; flex: none; object-fit: cover; font-size: 9px; }
+.ml-title { font-size: 13px; color: var(--color-text); text-decoration: none; }
+.ml-title:hover { color: var(--color-accent-300); }
+.ml-sub { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+
+/* Satır aksiyon menüsü: <details> — JS gerektirmez, dışına tıklayınca kapanması app.js'te. */
+.ml-menu { position: relative; }
+.ml-menu summary { list-style: none; }
+.ml-menu summary::-webkit-details-marker { display: none; }
+.ml-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-divider);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+.ml-menu-list form { display: contents; }
+.ml-menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ml-menu-item:hover { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+
+/* — mesajlaşma (1h) — ölçüler tuvaldeki 1h bloğundan */
+.chat-layout {
+  display: grid;
+  grid-template-columns: 308px 1fr 280px;
+  /* Panel eskiden ekranın kalanını sonuna kadar dolduruyordu: uzun ekranlarda soldaki
+     hesap sütununun neredeyse iki katı boyunda duruyor, dengesiz görünüyordu. Üst sınır
+     onu makul bir sohbet yüksekliğinde tutar; calc yalnızca kısa ekranlarda devreye girer
+     (≥748px yükseklikte sınır kazanır, böylece çubuk yüksekliği değişse de taşma olmaz). */
+  height: min(640px, calc(100vh - 108px));
+  min-height: 420px;
+}
+
+.chat-list { border-right: 1px solid var(--color-divider); display: flex; flex-direction: column; min-height: 0; }
+.chat-list-search { padding: 14px; border-bottom: 1px solid var(--color-divider); }
+.chat-list-chips { display: flex; gap: 6px; padding: 10px 14px; }
+.chat-list-chips a { text-decoration: none; cursor: pointer; }
+.chat-list-rows { overflow-y: auto; min-height: 0; }
+.chat-empty-note { padding: 14px; font-size: 13px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+
+.chat-row { display: flex; gap: 11px; padding: 12px 14px; text-decoration: none; color: inherit; }
+.chat-row:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+.chat-row[aria-current="page"] { background: var(--panel-soft); box-shadow: inset 3px 0 0 var(--color-accent); }
+.chat-row-thumb { width: 42px; height: 42px; border-radius: 6px; flex: none; object-fit: cover; font-size: 9px; }
+.chat-row-body { flex: 1; min-width: 0; }
+.chat-row-top { display: flex; justify-content: space-between; align-items: baseline; }
+.chat-row-name { font-size: 13px; }
+.chat-row-when { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.chat-row-unread { font-size: 11px; color: var(--color-accent-300); font-weight: 600; }
+.chat-row-preview {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-row-preview-unread { color: color-mix(in srgb, var(--color-text) 75%, transparent); }
+.chat-row-listing { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); margin-top: 2px; }
+/* Satılmış ilanın sohbeti listede de belli olsun. */
+.chat-row-sold {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: calc(var(--radius-md) * 0.75);
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-100);
+}
+
+.chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.chat-main-empty {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  font-size: 14px;
+  text-align: center;
+  padding: 24px;
+}
+.chat-main-empty .icon { color: var(--color-accent); }
+
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--color-divider); }
+.chat-head-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-100);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  flex: none;
+}
+.chat-head-name { font-size: 14px; }
+.chat-head-sub { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); min-height: 14px; }
+
+.chat-messages {
+  flex: 1;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.chat-day { align-self: center; font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.chat-bubble { max-width: 70%; padding: 9px 13px; font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: break-word; }
+.chat-bubble-mine { align-self: flex-end; background: var(--bubble-mine); border-radius: 12px 12px 3px 12px; }
+.chat-bubble-theirs { align-self: flex-start; background: var(--color-surface); border-radius: 12px 12px 12px 3px; }
+.chat-seen { align-self: flex-end; font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); margin-top: -4px; }
+
+/* Sistem mesajı ("ilan satıldı"): kimsenin balonu değil, ortada duran not. */
+.chat-system {
+  align-self: center;
+  max-width: 80%;
+  padding: 6px 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+.chat-quick { padding: 10px 14px; border-top: 1px solid var(--color-divider); display: flex; gap: 8px; flex-wrap: wrap; }
+.chat-quick .tag { cursor: pointer; }
+
+.chat-composer { padding: 12px 14px; display: flex; gap: 8px; align-items: center; }
+.chat-composer .input { flex: 1; }
+
+.chat-aside { border-left: 1px solid var(--color-divider); padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.chat-aside .sbh { margin: 0; }
+.chat-aside-cover { aspect-ratio: 4 / 3; border-radius: var(--radius-md); width: 100%; object-fit: cover; }
+.chat-aside-title { margin-top: 4px; }
+.chat-aside-tag { align-self: flex-start; }
+.chat-aside .hr { margin: 6px 0; }
+.chat-safety { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); line-height: 1.6; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* — mobil alt tab bar (1k): yalnız <768'de görünür — */
+.tabbar {
+  display: none;
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  justify-content: space-around;
+  padding: 6px 0 14px;
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-bg);
+}
+.tabbar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  font-size: 10px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  text-decoration: none;
+}
+.tabbar-item[aria-current="page"] { color: var(--color-accent-300); }
+
+/* — kırılımlar: <768 iki sütun kart + gizli filtre, 768–1199 üç sütun — */
+@media (max-width: 1199px) {
+  .search-layout { grid-template-columns: 1fr; }
+  .filter-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-divider);
+    display: none;
+  }
+  .filter-sidebar[data-open] { display: flex; }
+  .g4 { grid-template-columns: repeat(3, 1fr); }
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-overview { grid-template-columns: minmax(0, 1fr) 320px; }
+  .seller-grid { grid-template-columns: 1fr; }
+  .chat-layout { grid-template-columns: 280px 1fr; }
+  .chat-aside { display: none; }
+}
+
+@media (max-width: 767px) {
+  .app-nav {
+    min-height: 64px;
+    padding: 12px 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .home-strip-head,
+  .home-strip,
+  .home-cta,
+  .search-layout {
+    width: calc(100% - 20px);
+  }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-name { font-size: 21px; }
+  .results { padding: 16px 16px 28px; }
+  /* Araçlar (süzgeç düğmesi, görünüm seçici, sıralama) 343px istiyor; dar ekranda
+     başlığın yanına sığmaz, kendi satırına iner — yoksa sayfa yatay kayardı. */
+  .results-head { flex-wrap: wrap; }
+  .results-tools { margin-left: 0; width: 100%; }
+  .results-tools select { flex: 1; min-width: 0; }
+  /* Tablo dar ekranda kendi içinde kayar. */
+  .ml-scroll { overflow-x: auto; }
+  .ml-table { min-width: 640px; }
+  .g4, .g3 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .detail-grid, .detail-crumbs { padding-left: 16px; padding-right: 16px; }
+  .detail-title { font-size: 22px; }
+  .detail-overview { grid-template-columns: 1fr; }
+  .detail-summary { max-height: none; overflow: visible; padding-right: 0; }
+  .detail-specs { grid-template-columns: repeat(2, 1fr); }
+  .detail-thumbs { grid-template-columns: repeat(4, 1fr); }
+  .lc-row { flex-direction: column; }
+  .lc-row .ph-img { width: 100%; height: 160px; }
+  /* Dokunma hedefi ≥44px — nocturne'ün masaüstü ölçüleri mobilde büyütülür,
+     bileşenin kendisi yeniden tanımlanmaz, yalnızca alt sınır konur. */
+  .fav { width: 44px; height: 44px; }
+  .btn { min-height: 44px; }
+  .btn-icon { width: 44px; height: 44px; }
+  /* Filtre onay kutuları ve kategori dalları da parmakla seçilebilir olmalı. */
+  .sb label, .filter-branch { min-height: 44px; }
+  .filter-scroll { max-height: 264px; }
+
+  /* Alt tab bar görünür; içerik altında kalmasın. */
+  .tabbar { display: flex; }
+  body { padding-bottom: 64px; }
+
+  .home-category-section { min-height: 60px; padding: 8px 10px; gap: 14px; }
+  .home-all-trigger { padding: 0 13px; }
+  .home-category-menu { width: min(300px, calc(100vw - 20px)); }
+  .home-popular-categories { gap: 20px; }
+  .home-strip-head { padding: 24px 16px 10px; }
+  .home-strip { padding: 0 16px; }
+  .home-cta { padding: 20px 16px 26px; gap: 16px; flex-direction: column; align-items: flex-start; }
+
+  /* Dar ekranda sol sütun üste geçer: gezinme yatay kaydırılan bir şeride dönüşür. */
+  .profile-page { padding: 18px 16px 28px; }
+  .profile-shell { grid-template-columns: 1fr; gap: 16px; }
+  .profile-sidebar { position: static; }
+  .profile-nav {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .profile-nav::-webkit-scrollbar { display: none; }
+  .profile-nav-item { width: auto; white-space: nowrap; }
+  .profile-nav-count, .profile-nav-alert, .profile-nav-sep { display: none; }
+  /* Sohbet mobilde tam ekran kalır; o gezinmeyi zaten alt tab bar taşıyor. */
+  .profile-page-flush .profile-sidebar { display: none; }
+
+  .seller-head { padding: 24px 16px 0; flex-direction: column; gap: 14px; }
+  .seller-stats { margin: 18px 16px 0; flex-wrap: wrap; }
+  .seller-stat { flex: 1 1 40%; }
+  .seller-grid { padding: 18px 16px 28px; }
+
+  /* Sohbet: seçili sohbet varken liste gizlenir, tam ekran sohbet.
+     Yükseklikten hem üst çubuk (~143px, dar ekranda satır kaydığı için yüksek) hem de
+     alttaki sabit sekme çubuğu (65px) düşülür. Sekme çubuğu position:fixed — hesaba
+     katılmazsa mesaj yazma kutusu onun altında kalıyor ve tıklanamıyordu. */
+  .chat-layout { grid-template-columns: 1fr; height: calc(100vh - 208px); }
+  .chat-list-collapsed { display: none; }
+  .chat-bubble { max-width: 82%; }
+}
+
+/* — sepet ve ödeme — işlem akışı, hesap panosu değil: dar ve ortalanmış tek kolon — */
+.checkout-page {
+  width: calc(100% - 96px);
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 26px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.checkout-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.checkout-head h3 { margin: 0; }
+.checkout-note { font-size: 12px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+
+.checkout-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+/* Hesap kabuğunun içinde açılan sepet ekranları (ek ilan hakkı, siparişlerim):
+   sütun geniş olduğu için satırlar ölçüsüz uzamasın — kendi sayfalarındaki genişlik. */
+.checkout-panels { max-width: 620px; }
+
+.checkout-empty { padding: 26px 20px; display: grid; gap: 10px; justify-items: start; }
+.checkout-empty-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.checkout-done { align-items: center; text-align: center; }
+
+.checkout-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.checkout-lines li { display: flex; align-items: center; gap: 12px; }
+.checkout-line-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.checkout-line-listing {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.checkout-line-price { font-size: 14px; white-space: nowrap; }
+
+.checkout-totals { margin: 0; display: grid; gap: 6px; }
+.checkout-totals > div { display: flex; justify-content: space-between; font-size: 13px; }
+.checkout-totals dt, .checkout-totals dd { margin: 0; }
+.checkout-total { font-size: 15px; font-weight: 500; }
+
+.checkout-form { display: grid; gap: 12px; }
+.checkout-field { display: grid; gap: 4px; }
+.checkout-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.checkout-choice { display: flex; gap: 16px; align-items: center; }
+.checkout-billing { display: grid; gap: 4px; justify-items: start; font-size: 13px; }
+.checkout-billing p { margin: 0; line-height: 1.6; }
+
+.checkout-products { display: grid; gap: 10px; }
+.checkout-product { padding: 16px; display: flex; align-items: center; gap: 14px; }
+.checkout-product > div:first-child { flex: 1; min-width: 0; }
+.checkout-product p { margin: 2px 0 0; }
+.checkout-product-price { text-align: right; white-space: nowrap; }
+
+/* Gerçek tahsilat yokken kullanıcı bunu bilmeli. */
+.checkout-fake { text-align: center; }
+
+@media (max-width: 767px) {
+  .checkout-page { width: calc(100% - 20px); padding: 16px 0 28px; }
+  .checkout-row { grid-template-columns: 1fr 1fr; }
+  .checkout-product { flex-wrap: wrap; }
+}
+
+/* — öne çıkan rozeti — satın alınmış hizmetin kart üzerindeki karşılığı — */
+.lc-featured {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  color: var(--color-accent-300);
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* — sipariş geçmişi satırı — */
+.checkout-order-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.checkout-order-head > div { display: flex; align-items: baseline; gap: 8px; }
+.checkout-order-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* Öne çıkarma rozeti — ilanlarım satırında, başlığın altında. */
+.ml-featured {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+/* — bildirimler (zil + liste) —
+   Tasarım dilinde uyarı rengi yok; ağırlık yapıdan gelir (bkz. feedback.css). Okunmamış
+   satır sol kenarındaki aksan şeridiyle, ağır bildirim de kalın şeritle ayrılır. */
+
+.nav-bell { position: relative; }
+.nav-bell-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-accent-800);
+  color: var(--color-accent-100);
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+}
+
+.notif-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.notif-toolbar .ml-tabs { flex: 1; }
+
+.notif-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.notif-item {
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+/* Okunmamış: sol şerit ve biraz daha yüksek zemin. Okunmuş satır soluklaşır, kaybolmaz. */
+.notif-item.is-unread { box-shadow: inset 2px 0 0 var(--color-accent); }
+.notif-item.is-warning { border-color: var(--color-accent); border-left-width: 3px; }
+.notif-link {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+}
+a.notif-link:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); border-radius: var(--radius-md); }
+.notif-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--color-divider); color: var(--color-neutral-500); }
+.notif-item.is-unread .notif-icon { color: var(--color-accent-300); border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
+.notif-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notif-title { font-size: 14px; }
+.notif-item.is-unread .notif-title { font-weight: 500; }
+.notif-text { font-size: 13px; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.notif-time { font-size: 11px; color: color-mix(in srgb, var(--color-text) 60%, transparent); }
+.notif-item:not(.is-unread) .notif-title { color: color-mix(in srgb, var(--color-text) 80%, transparent); }
+
+/* İlanlarım satırındaki kaldırma gerekçesi. */
+.ml-moderation {
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-start;
+  max-width: 340px;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: normal;
+  color: color-mix(in srgb, var(--color-text) 75%, transparent);
+}
+.ml-moderation .icon { flex: none; margin-top: 1px; color: var(--color-accent-300); }
+
+/* — şikayet ve destek —
+   Sebep seçenekleri ilan verme akışındaki durum rozetleriyle aynı dili konuşur; o dosya
+   (create.css) hesap düzenine yüklenmediği için biçim burada tekrar tanımlanır. */
+
+.report-reasons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.report-reason { padding: 7px 14px; cursor: pointer; }
+.report-reason input { position: absolute; opacity: 0; width: 0; height: 0; }
+.report-reason:has(input:checked) { background: var(--color-accent-800); color: var(--color-accent-100); }
+.report-reason:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.support-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-6); }
+.support-intro .profile-hint { flex: 1; }
+
+.ticket-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ticket-item { border: 1px solid var(--color-divider); border-radius: var(--radius-md); background: var(--color-surface); }
+.ticket-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.ticket-link:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); border-radius: var(--radius-md); }
+.ticket-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ticket-title { font-size: 14px; }
+.ticket-meta { font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.ticket-side { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+
+/* Yazışma: kullanıcının mesajları solda, yönetimin yanıtları sağda ve aksan konturlu. */
+.ticket-thread { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-4) 0; }
+.ticket-message {
+  max-width: 620px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.ticket-message.is-admin {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.ticket-message header { display: flex; justify-content: space-between; gap: var(--space-4); margin-bottom: 4px; font-size: 11px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.ticket-message header strong { color: var(--color-text); font-weight: 500; }
+.ticket-message p { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+.ticket-actions { display: flex; gap: var(--space-2); }
+
+/* İlan ve satıcı sayfasındaki sessiz "şikayet et" bağlantısı: aksiyon değil, çıkış yolu. */
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  text-decoration: none;
+}
+.report-link:hover { color: var(--color-text); }
+
+@media (max-width: 720px) {
+  .support-intro { flex-direction: column; }
+  .ticket-message.is-admin { margin-left: 0; }
+  .ticket-link { flex-direction: column; align-items: flex-start; }
+}

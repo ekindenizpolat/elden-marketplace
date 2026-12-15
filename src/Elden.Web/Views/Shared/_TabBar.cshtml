@@ -1,0 +1,25 @@
+@{
+    // Mobil alt gezinme (1k). Yalnız <768px görünür; aktif sekme yol önekinden bulunur.
+    var path = Context.Request.Path.Value ?? "/";
+
+    var tabs = new (string Href, string Icon, string Label)[]
+    {
+        ("/", "house-fill", "Keşfet"),
+        ("/ara", "magnifying-glass", "Ara"),
+        ("/favorilerim", "heart", "Favoriler"),
+        ("/mesajlar", "chat-circle", "Mesajlar"),
+        ("/profil", "user", "Profil")
+    };
+
+    bool IsActive(string href) => href == "/" ? path == "/" : path.StartsWith(href, StringComparison.Ordinal);
+}
+
+<nav class="tabbar" aria-label="Alt gezinme">
+    @foreach (var tab in tabs)
+    {
+        <a class="tabbar-item" href="@tab.Href" aria-current="@(IsActive(tab.Href) ? "page" : null)">
+            <icon name="@tab.Icon" size="20" />
+            @tab.Label
+        </a>
+    }
+</nav>

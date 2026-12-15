@@ -1,0 +1,20 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<CommerceOptions> Commerce
+@{
+    // Test süresi açıkken ürün adı ("· 30 gün") ile gerçek süre tutmuyor. Satın alma
+    // ekranlarında bunu söylemezsek test eden kişi hatayı üründe sanır.
+    var options = Commerce.Value;
+}
+
+@if (options.UsesTestDuration)
+{
+    <div class="alert alert-info" role="status">
+        <icon name="lightbulb" size="16" />
+        <div>
+            <p>
+                Test modu: aşağıdaki paketlerin süresi gün değil
+                <strong>@options.TestDurationMinutes dakika</strong> — ürün adındaki süre dikkate alınmaz.
+            </p>
+        </div>
+    </div>
+}

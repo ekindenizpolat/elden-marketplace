@@ -1,0 +1,30 @@
+@model AdminOrdersViewModel
+@{
+    ViewData["Title"] = "Siparişler";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">KAYITLAR</span>
+        <h1>Siparişler</h1>
+        <p>Satıcıların satın aldığı hizmetler. İlanların kendi alışverişi burada görünmez.</p>
+    </div>
+</header>
+
+<section class="admin-mini-stats">
+    <div><span>Toplam tahsilat</span><strong>@Turkish.MoneyExact(Model.Totals.Gross)</strong></div>
+    <div><span>KDV hariç</span><strong>@Turkish.MoneyExact(Model.Totals.Net)</strong></div>
+    <div><span>KDV</span><strong>@Turkish.MoneyExact(Model.Totals.Vat)</strong></div>
+    <div><span>Ortalama sipariş</span><strong>@Turkish.MoneyExact(Model.Totals.AverageOrder)</strong></div>
+</section>
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Tüm siparişler</h2>
+            <p>Ürün adı ve fiyatı sipariş anında kopyalanır; katalog sonradan değişse de satır sabit kalır.</p>
+        </div>
+    </div>
+    <partial name="_AdminOrderTable" model="Model.Orders" />
+</section>

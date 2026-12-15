@@ -1,0 +1,179 @@
+@model MessagesViewModel
+@{
+    ViewData["Title"] = "Mesajlar";
+    ViewData["SelectedConversationId"] = Model.Selected?.Id;
+    ViewData["ChatFilter"] = Model.Filter;
+
+    var chips = new (string? Value, string Label)[] { (null, "Tümü"), ("alis", "Alıyorum"), ("satis", "Satıyorum") };
+
+    string DayLabel(DateTime utc)
+    {
+        var date = utc.ToLocalTime().Date;
+        var today = DateTime.Now.Date;
+
+        return date == today ? "Bugün"
+            : date == today.AddDays(-1) ? "Dün"
+            : date.ToString("d MMMM", new System.Globalization.CultureInfo("tr-TR"));
+    }
+
+    var quickReplies = new[] { "Hâlâ duruyor mu?", "Son fiyat nedir?", "Ne zaman görebilirim?" };
+}
+
+<partial name="_Nav" model="@("")" />
+
+@* Sohbet tam yükseklikte durur: kabuk kendi boşluğunu bırakmaz, sol sütun kendi payını alır. *@
+<div class="profile-page profile-page-flush">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+<div class="chat-layout" data-chat
+     data-viewer-id="@Model.ViewerId"
+     data-conversation-id="@Model.Selected?.Id">
+
+    <div class="chat-list @(Model.Selected is null ? "" : "chat-list-collapsed")">
+        <div class="chat-list-search">
+            <input class="input" type="search" placeholder="Mesajlarda ara" data-chat-search
+                   aria-label="Mesajlarda ara" />
+        </div>
+        <div class="chat-list-chips">
+            @foreach (var chip in chips)
+            {
+                var url = chip.Value is null ? "/mesajlar" : $"/mesajlar?f={chip.Value}";
+                <a class="tag @(Model.Filter == chip.Value || (Model.Filter is null && chip.Value is null) ? "tag-accent" : "tag-outline")"
+                   href="@url">@chip.Label</a>
+            }
+        </div>
+        <div class="chat-list-rows">
+            @if (Model.Conversations.Count == 0)
+            {
+                <p class="chat-empty-note">
+                    Henüz sohbetin yok. Bir ilanda "Satıcıya mesaj at" düğmesine bastığında burada görünür.
+                </p>
+            }
+            @foreach (var row in Model.Conversations)
+            {
+                <partial name="_ConversationRow" model="row" />
+            }
+        </div>
+    </div>
+
+    @if (Model.Selected is { } chat)
+    {
+        <div class="chat-main">
+            <div class="chat-head">
+                <partial name="_Avatar" model='new AvatarDto(chat.CounterpartInitials, chat.CounterpartAvatarUrl, "chat-head-avatar")' />
+                <div>
+                    <div class="chat-head-name">@chat.CounterpartName</div>
+                    <div class="chat-head-sub" data-chat-presence>
+                        @if (chat.CounterpartLastSeenAt is { } seen)
+                        {
+                            @($"Son görülme {Turkish.RelativeTime(seen)}")
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-messages" data-chat-messages>
+                @{ DateTime? lastDay = null; }
+                @foreach (var message in chat.Messages)
+                {
+                    var day = message.SentAt.ToLocalTime().Date;
+                    if (lastDay != day)
+                    {
+                        lastDay = day;
+                        <div class="chat-day">@DayLabel(message.SentAt)</div>
+                    }
+
+                    @* Sistem mesajı ("ilan satıldı") kimsenin balonu değil: ortada duran not. *@
+                    if (message.IsSystem)
+                    {
+                        <div class="chat-system">@message.Body</div>
+                    }
+                    else
+                    {
+                        <div class="chat-bubble @(message.Mine ? "chat-bubble-mine" : "chat-bubble-theirs")"
+                             data-message-id="@message.Id" data-mine="@(message.Mine ? "true" : "false")">@message.Body</div>
+                    }
+                }
+
+                @* Sistem mesajı satıcının adına yazılır ama "Görüldü" ona düşmez. *@
+                @if (chat.Messages.LastOrDefault(m => m.Mine && !m.IsSystem) is { ReadAt: not null } seenMessage)
+                {
+                    <div class="chat-seen" data-chat-seen>
+                        @seenMessage.SentAt.ToLocalTime().ToString("HH:mm") · Görüldü
+                    </div>
+                }
+                else
+                {
+                    <div class="chat-seen" data-chat-seen hidden></div>
+                }
+            </div>
+
+            <div class="chat-quick">
+                @foreach (var reply in quickReplies)
+                {
+                    <button type="button" class="tag tag-outline" data-quick-reply>@reply</button>
+                }
+            </div>
+
+            <form class="chat-composer" method="post" action="/mesajlar/@chat.Id/gonder" data-chat-form>
+                @Html.AntiForgeryToken()
+                <input class="input" name="body" placeholder="Mesaj yaz…" autocomplete="off"
+                       maxlength="2000" data-chat-input aria-label="Mesaj yaz" />
+                <button class="btn btn-primary btn-icon" type="submit" aria-label="Gönder">
+                    <icon name="paper-plane-tilt" size="18" />
+                </button>
+            </form>
+        </div>
+
+        <aside class="chat-aside">
+            <p class="sbh">Konuştuğunuz ilan</p>
+            @if (chat.ListingCoverUrl is { } cover)
+            {
+                <img class="chat-aside-cover" src="@cover" alt="" />
+            }
+            else
+            {
+                <div class="ph-img chat-aside-cover">ürün foto</div>
+            }
+            <div>
+                <div class="px">@Turkish.Money(chat.ListingPrice)</div>
+                <div class="tt chat-aside-title">@chat.ListingTitle</div>
+            </div>
+            @if (chat.ListingCondition is { } condition)
+            {
+                <span class="tag tag-neutral chat-aside-tag">@Turkish.Condition(condition)</span>
+            }
+            @if (chat.ListingStatus == ListingStatus.Satildi)
+            {
+                <span class="tag tag-neutral chat-aside-tag">Satıldı</span>
+            }
+            <a class="btn btn-secondary btn-block" href="/ilan/@chat.ListingSlug-@chat.ListingId">İlana git</a>
+            <div class="hr"></div>
+            <div class="chat-safety">
+                Kapora isteyen, ödemeyi platform dışına taşımak isteyen kullanıcılara dikkat.
+            </div>
+        </aside>
+    }
+    else
+    {
+        <div class="chat-main chat-main-empty">
+            <icon name="chat-circle-dots" size="34" />
+            <p>Bir sohbet seç ya da bir ilandan "Satıcıya mesaj at" ile yeni sohbet başlat.</p>
+        </div>
+    }
+</div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.Selected is not null)
+    {
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+        <script src="~/js/chat.js" asp-append-version="true"></script>
+    }
+    else
+    {
+        <script src="~/js/chat.js" asp-append-version="true"></script>
+    }
+}

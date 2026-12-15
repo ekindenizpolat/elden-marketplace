@@ -1,0 +1,15 @@
+@model int
+@{
+    // Rozet üç haneye çıkmaz: "128" düğmeyi büyütür, okunacak bir şey olduğu bilgisi için
+    // "99+" da yeter.
+    var label = Model > NotificationService.BadgeCap ? "99+" : Turkish.Number(Model);
+}
+
+<a class="btn btn-icon btn-secondary nav-bell" href="/bildirimler"
+   aria-label="@(Model > 0 ? $"Bildirimler, {label} okunmamış" : "Bildirimler")">
+    <icon name="@(Model > 0 ? "bell-ringing" : "bell")" size="18" />
+    @if (Model > 0)
+    {
+        <span class="nav-bell-count" aria-hidden="true">@label</span>
+    }
+</a>

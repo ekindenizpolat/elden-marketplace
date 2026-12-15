@@ -1,0 +1,65 @@
+@model AdminLoginViewModel
+@{
+    ViewData["Title"] = "Admin girişi";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin girişi · Pazarla</title>
+    <link rel="preload" href="~/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nocturne.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-login-body">
+    <main class="admin-login-shell">
+        <section class="admin-login-card">
+            <a class="admin-login-brand" href="/">
+                <img src="~/images/pazarla-mark.png" alt="" />
+                <span>Pazarla</span>
+            </a>
+            <div class="admin-login-heading">
+                <span class="admin-kicker">YÖNETİM ALANI</span>
+                <h1>Admin paneli</h1>
+                <p>Hizmet fiyatlarını, gelirleri ve ERP kuyruğunu yönet.</p>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="admin-errors" role="alert" asp-validation-summary="All"></div>
+            }
+
+            <form method="post" action="/admin/giris" class="admin-login-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+                <div class="field">
+                    <label for="adminUsername">Kullanıcı adı</label>
+                    <input class="input" id="adminUsername" name="Username" value="@Model.Username"
+                           autocomplete="username" autofocus />
+                </div>
+                <div class="field">
+                    <label for="adminPassword">Şifre</label>
+                    <input class="input" id="adminPassword" name="Password" type="password"
+                           autocomplete="current-password" />
+                </div>
+                <label class="admin-remember">
+                    <input type="checkbox" name="RememberMe" value="true" @(Model.RememberMe ? "checked" : null) />
+                    <span>Beni hatırla</span>
+                </label>
+                <button class="btn btn-primary admin-login-submit" type="submit">
+                    Güvenli giriş
+                    <icon name="arrow-right" size="17" />
+                </button>
+            </form>
+            <p class="admin-login-note">
+                <icon name="lock-key" size="15" />
+                Bu alan yalnızca yetkili yöneticiler içindir.
+            </p>
+        </section>
+    </main>
+</body>
+</html>

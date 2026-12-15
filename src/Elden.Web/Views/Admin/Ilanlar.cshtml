@@ -1,0 +1,154 @@
+@model AdminListingsViewModel
+@{
+    ViewData["Title"] = "İlanlar";
+    Layout = "_AdminLayout";
+
+    var here = Context.Request.Path + Context.Request.QueryString;
+
+    var states = new (ListingStatus? Status, string Label)[]
+    {
+        (null, "Tümü"),
+        (ListingStatus.Yayinda, "Yayında"),
+        (ListingStatus.Satildi, "Satıldı"),
+        (ListingStatus.SuresiDoldu, "Süresi doldu"),
+        (ListingStatus.Reddedildi, "Kaldırılmış")
+    };
+
+    string StatusCss(ListingStatus status) => status switch
+    {
+        ListingStatus.Yayinda => "is-collected",
+        ListingStatus.Reddedildi => "is-cancelled",
+        _ => "is-idle"
+    };
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">DENETİM</span>
+        <h1>İlanlar</h1>
+        <p>
+            Kaldırılan ilan silinmez: satıcı gerekçeyi kendi ekranında görür, karar geri
+            alınabilir. Geri alınan ilanı yayına satıcı çıkarır — kota orada denetleniyor.
+        </p>
+    </div>
+</header>
+
+<section class="admin-mini-stats">
+    <div><span>Şikayetli ilan</span><strong>@Turkish.Number(Model.ReportedCount)</strong></div>
+    <div><span>Listedeki</span><strong>@Turkish.Number(Model.Listings.Count)</strong></div>
+</section>
+
+<form class="admin-search" method="get" action="/admin/ilanlar">
+    <input class="input" type="search" name="q" value="@Model.Query"
+           placeholder="İlan no (PZ-…), başlık ya da şehir ara" />
+    @if (Model.Status is { } current)
+    {
+        <input type="hidden" name="durum" value="@((int)current)" />
+    }
+    <button class="btn admin-collect" type="submit">Ara</button>
+    <a class="admin-search-link" href="/admin/ilanlar?sikayetli=true">Yalnızca şikayetliler</a>
+</form>
+
+<nav class="admin-filters" aria-label="İlan durumu">
+    @foreach (var state in states)
+    {
+        var href = state.Status is null
+            ? "/admin/ilanlar"
+            : $"/admin/ilanlar?durum={(int)state.Status}";
+        <a href="@href" aria-current="@(Model.Status == state.Status ? "page" : null)">@state.Label</a>
+    }
+</nav>
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>İlan listesi</h2>
+            <p>
+                En yeniden eskiye. İlan numarası girilirse tek ilan gelir; aksi hâlde
+                arama başlıkta ve şehirde geçer.
+            </p>
+        </div>
+    </div>
+
+    @if (Model.Listings.Count == 0)
+    {
+        <div class="admin-empty">
+            <strong>Sonuç yok</strong>
+            <span>Aramayı ya da süzgeci değiştir.</span>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>İlan</th>
+                        <th>Satıcı</th>
+                        <th>Fiyat</th>
+                        <th>Şikayet</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var listing in Model.Listings)
+                    {
+                        <tr>
+                            <td class="admin-cell-wrap">
+                                <a class="admin-listing-title" href="@($"/ilan/{listing.Slug}-{listing.Id}")"
+                                   target="_blank" rel="noreferrer">@listing.Title</a>
+                                <span class="admin-listing-no">
+                                    <code>@listing.Number</code> ·
+                                    @(listing.CategoryName ?? "kategorisiz") ·
+                                    @listing.CreatedAt.ToLocalTime().ToString("d MMM yyyy")
+                                </span>
+                                @if (listing.ModerationNote is { Length: > 0 } note)
+                                {
+                                    <span class="admin-line"><small>Gerekçe: @note</small></span>
+                                }
+                            </td>
+                            <td>
+                                <a class="admin-listing-title" href="/admin/kullanicilar/@listing.SellerId">@listing.SellerName</a>
+                            </td>
+                            <td>@Turkish.Money(listing.Price)</td>
+                            <td>
+                                @if (listing.ReportCount > 0)
+                                {
+                                    <a class="admin-tag is-slot" href="/admin/sikayetler">@Turkish.Number(listing.ReportCount)</a>
+                                }
+                                else
+                                {
+                                    <small>—</small>
+                                }
+                            </td>
+                            <td><span class="admin-status @StatusCss(listing.Status)">@Turkish.Status(listing.Status)</span></td>
+                            <td class="admin-cell-wrap">
+                                @if (listing.Status == ListingStatus.Reddedildi)
+                                {
+                                    <form method="post" action="/admin/ilanlar/geri-al">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ListingId" value="@listing.Id" />
+                                        <input type="hidden" name="geriDon" value="@here" />
+                                        <button class="btn admin-collect" type="submit">Kararı geri al</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form class="admin-decision" method="post" action="/admin/ilanlar/kaldir">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ListingId" value="@listing.Id" />
+                                        <input type="hidden" name="geriDon" value="@here" />
+                                        <input class="input" type="text" name="Note" maxlength="1000"
+                                               placeholder="Satıcıya gidecek gerekçe" />
+                                        <button class="btn admin-collect" type="submit">Yayından kaldır</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

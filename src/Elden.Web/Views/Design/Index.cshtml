@@ -1,0 +1,268 @@
+@{
+    ViewData["Title"] = "Tasarım sistemi";
+
+    var icons = new[]
+    {
+        "house-fill", "magnifying-glass", "heart", "heart-fill", "chat-circle-dots", "user",
+        "map-pin", "plus-circle", "sliders-horizontal", "squares-four", "rows", "car",
+        "device-mobile", "t-shirt", "armchair", "baby", "bicycle", "books", "camera",
+        "star-fill", "star-half-fill", "eye", "clock", "trend-up", "share-network",
+        "paper-plane-tilt", "paperclip", "bell", "bell-ringing", "check-circle", "x",
+        "caret-right", "arrow-left", "arrow-right", "arrow-down", "backspace", "key",
+        "lock-key-open", "eye-slash", "envelope-simple", "phone", "google-logo", "apple-logo",
+        "images", "lightbulb", "dots-three", "dots-three-vertical", "dots-three-outline",
+        "battery-full", "wifi-high", "cell-signal-full", "circle", "check", "plus", "chat-circle"
+    };
+
+    var ramps = new (string Ad, string Onek)[]
+    {
+        ("Nötr", "--color-neutral-"),
+        ("Aksan", "--color-accent-"),
+        ("Aksan 2", "--color-accent-2-")
+    };
+}
+
+<style>
+    .ds { max-width: 1080px; margin: 0 auto; padding: var(--space-8) var(--space-6) calc(var(--space-8) * 3); }
+    .ds section { margin-top: calc(var(--space-8) * 1.5); }
+    .ds h6 { color: var(--color-accent-300); margin-bottom: var(--space-4); }
+    .ds-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .ds-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    .ds-swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: var(--space-1); }
+    .ds-swatch { height: 44px; border-radius: var(--radius-sm); }
+    .ds-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-3); }
+    .ds-icon { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-1); border-radius: var(--radius-md); background: var(--color-surface); }
+    .ds-icon span { font-size: 10px; color: var(--color-neutral-500); text-align: center; word-break: break-word; }
+    .ds-stack { display: flex; flex-direction: column; gap: var(--space-4); max-width: 360px; }
+    .ds-note { font-size: 12px; color: var(--color-neutral-400); }
+    .ds-dialog { position: static; padding: var(--space-8) 0; border-radius: var(--radius-lg); }
+</style>
+
+<div class="ds">
+    <p class="ds-note">Bu sayfa yalnızca geliştirme ortamında açılır. Amacı: Nocturne'ün her bileşen
+        sınıfının, self-host edilen Inter'in ve Phosphor sprite'ının doğru render edildiğini görmek.</p>
+
+    <section>
+        <h6>Tipografi</h6>
+        <h1>Ne satıyorsun?</h1>
+        <h2>Yakınındaki ilanlar</h2>
+        <h3>Meşe yemek masası</h3>
+        <h4>Satıcıya sor</h4>
+        <h5>Teslimat</h5>
+        <h6>Kategoriler</h6>
+        <p>Gövde metni 15px, satır yüksekliği 1,55. Türkçe karakterler: ığüşöçİĞÜŞÖÇ — Inter latin-ext
+            alt kümesinden geliyor. Fiyat biçimi: <strong>2.450 TL</strong>.</p>
+        <p class="text-muted">Sessiz metin (.text-muted) — kart üstü bilgi, tarih, konum satırları.</p>
+        <hr class="hr" />
+    </section>
+
+    <section>
+        <h6>Düğmeler</h6>
+        <div class="ds-row">
+            <button class="btn btn-primary" type="button">İlan ver</button>
+            <button class="btn btn-secondary" type="button">Vazgeç</button>
+            <button class="btn btn-ghost" type="button">Tümünü gör</button>
+            <button class="btn btn-primary" type="button">
+                <icon name="plus" size="16" />
+                İlan ver
+            </button>
+            <button class="btn btn-secondary btn-icon" type="button" aria-label="Favorilere ekle">
+                <icon name="heart" size="18" />
+            </button>
+            <button class="btn btn-secondary btn-icon" type="button" aria-label="Paylaş">
+                <icon name="share-network" size="18" />
+            </button>
+            <button class="btn btn-primary" type="button" disabled>Kapalı</button>
+        </div>
+        <div class="ds-stack" style="margin-top: var(--space-4);">
+            <button class="btn btn-primary btn-block" type="button">Google ile devam et</button>
+        </div>
+        <p class="ds-note" style="margin-top: var(--space-3);">Birincil aksiyon konturlu — dolgulu değil.</p>
+    </section>
+
+    <section>
+        <h6>Rozetler</h6>
+        <div class="ds-row">
+            <span class="tag tag-accent">Yeni</span>
+            <span class="tag tag-accent-2">%12 düştü</span>
+            <span class="tag tag-neutral">Az kullanılmış</span>
+            <span class="tag tag-outline">Pazarlık payı var</span>
+        </div>
+    </section>
+
+    <section>
+        <h6>Kartlar ve yükseklik</h6>
+        <div class="ds-grid">
+            <article class="card elev-sm">
+                <span class="card-kicker">Elektronik</span>
+                <h4 class="card-title">iPhone 13 128 GB</h4>
+                <p class="card-body">Kutulu, faturalı. Batarya sağlığı %89.</p>
+                <div class="card-meta">
+                    <icon name="map-pin" size="14" />
+                    Kadıköy · 2 sa önce
+                </div>
+            </article>
+            <article class="card elev-md">
+                <span class="card-kicker">Vasıta</span>
+                <h4 class="card-title">2006 Kia Rio 1.5 DSL</h4>
+                <p class="card-body">275.000 km · Dizel · Manuel</p>
+                <div class="card-meta">
+                    <icon name="eye" size="14" />
+                    142 görüntülenme
+                </div>
+            </article>
+            <article class="card elev-lg">
+                <span class="card-kicker">Ev &amp; Yaşam</span>
+                <h4 class="card-title">Meşe yemek masası</h4>
+                <p class="card-body">120×60 cm, az kullanılmış.</p>
+                <div class="card-meta">
+                    <icon name="heart-fill" size="14" />
+                    19
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section>
+        <h6>Form alanları</h6>
+        <div class="ds-stack">
+            <div class="field">
+                <label for="ds-title">Başlık</label>
+                <input class="input" id="ds-title" type="text" value="Meşe yemek masası" />
+            </div>
+            <div class="field">
+                <label for="ds-price">Fiyat</label>
+                <input class="input" id="ds-price" type="text" placeholder="Örn. 2.450" />
+            </div>
+            <div class="field">
+                <label for="ds-desc">Açıklama</label>
+                <textarea class="input" id="ds-desc" rows="3">Az kullanılmış, çizik yok.</textarea>
+            </div>
+            <div class="field">
+                <label>Durum</label>
+                <div class="ds-row">
+                    <label class="radio">
+                        <input type="radio" name="ds-condition" checked />
+                        <span class="dot"></span>
+                        Sıfır ayarında
+                    </label>
+                    <label class="radio">
+                        <input type="radio" name="ds-condition" />
+                        <span class="dot"></span>
+                        Az kullanılmış
+                    </label>
+                </div>
+            </div>
+            <div class="field">
+                <label>Görünüm</label>
+                <div class="seg">
+                    <label class="seg-opt">
+                        <input type="radio" name="ds-view" checked />
+                        <icon name="squares-four" size="16" />
+                        Izgara
+                    </label>
+                    <label class="seg-opt">
+                        <input type="radio" name="ds-view" />
+                        <icon name="rows" size="16" />
+                        Liste
+                    </label>
+                    <label class="seg-opt">
+                        <input type="radio" name="ds-view" />
+                        <icon name="map-pin" size="16" />
+                        Harita
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h6>Gezinme</h6>
+        <nav class="nav" style="background: var(--color-surface); border-radius: var(--radius-md);">
+            <span class="nav-brand">
+                <img class="brand-mark" src="~/images/pazarla-mark.png" alt="" />
+                <span class="brand-name">Pazarla</span>
+            </span>
+            <a href="#" aria-current="page">Ara</a>
+            <a href="#">Favorilerim</a>
+            <a href="#">Mesajlar</a>
+            <a href="#">İlanlarım</a>
+        </nav>
+    </section>
+
+    <section>
+        <h6>Tablo</h6>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>İlan</th>
+                    <th>Durum</th>
+                    <th>Fiyat</th>
+                    <th>Görüntülenme</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>iPhone 13 128 GB</td>
+                    <td><span class="tag tag-accent">Yayında</span></td>
+                    <td>18.500 TL</td>
+                    <td>412</td>
+                </tr>
+                <tr>
+                    <td>2006 Kia Rio 1.5 DSL</td>
+                    <td><span class="tag tag-neutral">Süresi doldu</span></td>
+                    <td>450.000 TL</td>
+                    <td>96</td>
+                </tr>
+                <tr>
+                    <td>Meşe yemek masası</td>
+                    <td><span class="tag tag-outline">Taslak</span></td>
+                    <td>2.450 TL</td>
+                    <td>0</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h6>Diyalog</h6>
+        <div class="dialog-backdrop ds-dialog">
+            <div class="dialog" role="dialog" aria-labelledby="ds-dialog-title">
+                <h4 class="dialog-title" id="ds-dialog-title">İlanı kaldıralım mı?</h4>
+                <p class="dialog-body">Bu ilanı yayından kaldırırsan arama sonuçlarında görünmez.
+                    İstediğin zaman yeniden yayınlayabilirsin.</p>
+                <div class="dialog-actions">
+                    <button class="btn btn-secondary" type="button">Vazgeç</button>
+                    <button class="btn btn-primary" type="button">Kaldır</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h6>Renk rampaları</h6>
+        @foreach (var ramp in ramps)
+        {
+            <p class="ds-note" style="margin-bottom: var(--space-1);">@ramp.Ad</p>
+            <div class="ds-swatches" style="margin-bottom: var(--space-4);">
+                @for (var step = 100; step <= 900; step += 100)
+                {
+                    <div class="ds-swatch" style="background: var(@(ramp.Onek)@step);" title="@(ramp.Onek)@step"></div>
+                }
+            </div>
+        }
+    </section>
+
+    <section>
+        <h6>İkonlar — @icons.Length / 55</h6>
+        <div class="ds-icons">
+            @foreach (var icon in icons)
+            {
+                <div class="ds-icon">
+                    <icon name="@icon" size="24" />
+                    <span>@icon</span>
+                </div>
+            }
+        </div>
+    </section>
+</div>

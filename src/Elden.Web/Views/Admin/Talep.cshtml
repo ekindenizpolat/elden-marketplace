@@ -1,0 +1,75 @@
+@model AdminTicketDetailViewModel
+@{
+    ViewData["Title"] = Model.Ticket.Subject;
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">TALEP @Model.Ticket.Number</span>
+        <h1>@Model.Ticket.Subject</h1>
+        <p>
+            @Turkish.Topic(Model.Ticket.Topic) ·
+            <a href="/admin/kullanicilar/@Model.Ticket.UserId">@Model.Ticket.UserName</a>
+            @if (Model.UserEmail is { Length: > 0 } email)
+            {
+                <text>· @email</text>
+            }
+            @if (Model.UserBanned)
+            {
+                <span class="admin-tag is-banned">hesap askıda</span>
+            }
+        </p>
+    </div>
+    <a href="/admin/talepler">← Kuyruğa dön</a>
+</header>
+
+@if (Model.ListingId is { } listingId)
+{
+    <div class="admin-note admin-note-standalone">
+        <icon name="images" size="18" />
+        <span>
+            Talep bir ilanla ilgili: <strong>@(Model.ListingTitle ?? "ilan")</strong>.
+            <a href="/admin/ilanlar?q=@Uri.EscapeDataString(Model.ListingTitle ?? "")">İlanı aç</a>
+        </span>
+    </div>
+}
+
+<section class="admin-panel">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Yazışma</h2>
+            <p>Yanıtın kullanıcının bildirimlerine düşer ve talebi “yanıtlandı” yapar.</p>
+        </div>
+        <span class="admin-status @(Model.Ticket.Status == TicketStatus.Acik ? "is-pending" : "is-idle")">
+            @Turkish.TicketState(Model.Ticket.Status)
+        </span>
+    </div>
+
+    <div class="admin-thread">
+        @foreach (var message in Model.Messages)
+        {
+            <article class="admin-message @(message.FromAdmin ? "is-admin" : null)">
+                <header>
+                    <strong>@(message.FromAdmin ? message.AuthorName ?? "Yönetim" : Model.Ticket.UserName)</strong>
+                    <span>@message.SentAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</span>
+                </header>
+                <p>@message.Body</p>
+            </article>
+        }
+    </div>
+
+    <form class="admin-reply" method="post" action="/admin/talepler/@Model.Ticket.Id/yanit">
+        @Html.AntiForgeryToken()
+        <label class="visually-hidden" for="yanit">Yanıt</label>
+        <textarea class="input" id="yanit" name="Body" rows="4" maxlength="4000" required
+                  placeholder="Kullanıcıya yazacağın yanıt…"></textarea>
+        <div class="admin-reply-actions">
+            <label class="admin-remember">
+                <input type="checkbox" name="Close" value="true" />
+                Yanıtla birlikte talebi kapat
+            </label>
+            <button class="btn admin-login-submit" type="submit">Yanıtla</button>
+        </div>
+    </form>
+</section>

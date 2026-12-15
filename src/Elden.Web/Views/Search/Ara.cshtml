@@ -1,0 +1,119 @@
+@model SearchViewModel
+@{
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Text) ? "Ara" : Model.Text;
+
+    var sorts = new (ListingSort Value, string Label)[]
+    {
+        (ListingSort.EnYeni, "En yeni"),
+        (ListingSort.FiyatArtan, "Fiyat: düşükten yükseğe"),
+        (ListingSort.FiyatAzalan, "Fiyat: yüksekten düşüğe"),
+        (ListingSort.EnYakin, "Bana en yakın")
+    };
+}
+
+<partial name="_Nav" model="@Model.Text" />
+
+<div class="search-layout">
+    <partial name="_FilterSidebar" model="Model" />
+
+    <main class="results">
+        <div class="results-head">
+            <h3>@(string.IsNullOrWhiteSpace(Model.Text) ? "Tüm ilanlar" : $"\"{Model.Text}\"")</h3>
+            <span class="results-count">@Turkish.Number(Model.Results.TotalCount) ilan</span>
+
+            <div class="results-tools">
+                <button class="btn btn-secondary btn-icon" type="button" data-filter-toggle
+                        aria-label="Filtreleri aç" aria-controls="filtreler" aria-expanded="false">
+                    <icon name="sliders-horizontal" size="18" />
+                </button>
+
+                <div class="seg">
+                    @{
+                        var gridUrl = SearchUrl.Build(Clone(Model, view: "izgara"));
+                        var listUrl = SearchUrl.Build(Clone(Model, view: "liste"));
+                    }
+                    <a class="seg-opt seg-opt-icon" href="@gridUrl" aria-label="Izgara görünümü"
+                       style="@(Model.View == "izgara" ? "color:var(--color-accent);box-shadow:inset 0 0 0 1px var(--color-accent)" : "")">
+                        <icon name="squares-four" size="16" />
+                    </a>
+                    <a class="seg-opt seg-opt-icon" href="@listUrl" aria-label="Liste görünümü"
+                       style="@(Model.View == "liste" ? "color:var(--color-accent);box-shadow:inset 0 0 0 1px var(--color-accent)" : "")">
+                        <icon name="rows" size="16" />
+                    </a>
+                </div>
+
+                <select class="input" data-sort aria-label="Sıralama">
+                    @foreach (var sort in sorts)
+                    {
+                        <option value="@SearchUrl.Build(Clone(Model, sort: sort.Value))" selected="@(Model.Sort == sort.Value)">
+                            @sort.Label
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        @if (Model.ActiveChips.Count > 0)
+        {
+            <div class="results-chips">
+                @foreach (var chip in Model.ActiveChips)
+                {
+                    <a class="tag tag-accent" href="@chip.RemoveUrl" aria-label="@chip.Label filtresini kaldır">
+                        @chip.Label
+                        <icon name="x" size="10" />
+                    </a>
+                }
+            </div>
+        }
+
+        @if (Model.Results.Items.Count == 0)
+        {
+            <p class="results-empty">
+                Aradığın gibi bir ilan bulamadık. Filtreleri gevşetmeyi ya da başka bir kelime denemeyi öner miyiz?
+            </p>
+        }
+        else if (Model.View == "liste")
+        {
+            <div class="results-rows">
+                @foreach (var item in Model.Results.Items)
+                {
+                    <partial name="_ListingRow" model="item" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="g4">
+                @foreach (var item in Model.Results.Items)
+                {
+                    <partial name="_ListingCard" model="item" />
+                }
+            </div>
+        }
+
+        @if (Model.Results.HasMore)
+        {
+            <div class="results-more">
+                <a class="btn btn-secondary" href="@SearchUrl.Build(Model, Model.Page + 1)">Daha fazla göster</a>
+            </div>
+        }
+    </main>
+</div>
+
+@functions {
+    // Görünüm/sıralama bağlantıları için modelin diğer alanlarını koruyan kopya.
+    static SearchViewModel Clone(SearchViewModel source, ListingSort? sort = null, string? view = null) => new()
+    {
+        Text = source.Text,
+        CategorySlug = source.CategorySlug,
+        MinPrice = source.MinPrice,
+        MaxPrice = source.MaxPrice,
+        Conditions = [.. source.Conditions],
+        DistanceKm = source.DistanceKm,
+        MinSellerRating = source.MinSellerRating,
+        IndividualOnly = source.IndividualOnly,
+        Sort = sort ?? source.Sort,
+        View = view ?? source.View,
+        Category = source.Category
+    };
+}

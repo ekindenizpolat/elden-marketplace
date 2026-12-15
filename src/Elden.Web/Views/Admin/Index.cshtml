@@ -1,0 +1,203 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Genel bakış";
+    Layout = "_AdminLayout";
+
+    var moderation = ViewData["Moderation"] as AdminModerationSummary ?? AdminModerationSummary.Empty;
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">GENEL BAKIŞ</span>
+        <h1>Gelir merkezi</h1>
+        <p>
+            Platform kullanıcıların alışverişinden pay almaz — gelir yalnızca satıcılara
+            satılan hizmetlerden gelir: öne çıkarma ve ek ilan hakkı.
+        </p>
+    </div>
+    <a class="btn btn-primary" href="/admin/hizmetler">
+        Hizmet fiyatları
+        <icon name="sliders-horizontal" size="17" />
+    </a>
+</header>
+
+<section class="admin-stat-grid" aria-label="Gelir özeti">
+    <article class="admin-stat admin-stat-primary">
+        <div class="admin-stat-icon"><icon name="trend-up" size="22" /></div>
+        <span>Toplam tahsilat</span>
+        <strong>@Turkish.MoneyExact(Model.Revenue.Gross)</strong>
+        <small>@Turkish.Number(Model.Revenue.OrderCount) sipariş · KDV dahil</small>
+    </article>
+    <article class="admin-stat">
+        <div class="admin-stat-icon"><icon name="clock" size="22" /></div>
+        <span>Son 30 gün</span>
+        <strong>@Turkish.MoneyExact(Model.LastThirtyDays.Gross)</strong>
+        <small>@Turkish.Number(Model.LastThirtyDays.OrderCount) sipariş</small>
+    </article>
+    <article class="admin-stat">
+        <div class="admin-stat-icon"><icon name="star-fill" size="22" /></div>
+        <span>Öne çıkarma geliri</span>
+        <strong>@Turkish.MoneyExact(Model.Split.PromotionGross)</strong>
+        <small>Gelirin @Turkish.Percent(Model.Split.PromotionShare) kadarı</small>
+    </article>
+    <article class="admin-stat">
+        <div class="admin-stat-icon"><icon name="plus-circle" size="22" /></div>
+        <span>Ek ilan hakkı geliri</span>
+        <strong>@Turkish.MoneyExact(Model.Split.AllowanceGross)</strong>
+        <small>Gelirin @Turkish.Percent(Model.Split.AllowanceShare) kadarı</small>
+    </article>
+</section>
+
+@* Denetim, gelirle aynı sayfada durur: paneli açan kişi bekleyen şikayeti ve talebi
+   ayrı bir sayfaya gitmeden görmeli. *@
+<section class="admin-mini-stats" aria-label="Denetim özeti">
+    <div>
+        <span>Bekleyen şikayet</span>
+        <strong>@Turkish.Number(moderation.OpenReports)</strong>
+        <small><a href="/admin/sikayetler">kuyruğa git</a></small>
+    </div>
+    <div>
+        <span>Yanıt bekleyen talep</span>
+        <strong>@Turkish.Number(moderation.OpenTickets)</strong>
+        <small><a href="/admin/talepler">kuyruğa git</a></small>
+    </div>
+    <div>
+        <span>Askıdaki hesap</span>
+        <strong>@Turkish.Number(moderation.ActiveBans)</strong>
+        <small><a href="/admin/kullanicilar?f=askida">listeye git</a></small>
+    </div>
+    <div>
+        <span>Kaldırılmış ilan</span>
+        <strong>@Turkish.Number(moderation.TakenDownListings)</strong>
+        <small><a href="/admin/ilanlar?durum=4">listeye git</a></small>
+    </div>
+</section>
+
+<section class="admin-mini-stats" aria-label="Kullanım özeti">
+    <div>
+        <span>Şu an öne çıkan ilan</span>
+        <strong>@Turkish.Number(Model.Usage.FeaturedNow)</strong>
+        <small>@Turkish.Number(Model.Usage.PublishedListings) yayındaki ilan içinde</small>
+    </div>
+    <div>
+        <span>İşleyen ek ilan hakkı</span>
+        <strong>@Turkish.Number(Model.Usage.ActiveAllowances)</strong>
+        <small>Bugüne dek @Turkish.Number(Model.Usage.SoldAllowances) hak satıldı</small>
+    </div>
+    <div>
+        <span>Ödeme yapan satıcı</span>
+        <strong>@Turkish.Number(Model.Usage.PayingSellers)</strong>
+        <small>İlan açan @Turkish.Number(Model.Usage.SellersWithListings) satıcının @Turkish.Percent(Model.Usage.PayingShare) kadarı</small>
+    </div>
+    <div>
+        <span>Satılan öne çıkarma</span>
+        <strong>@Turkish.Number(Model.Usage.SoldPromotions)</strong>
+        <small>Toplam paket adedi</small>
+    </div>
+</section>
+
+<div class="admin-split-grid">
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>Hizmet başına gelir</h2>
+                <p>Hangi paketin geliri taşıdığı.</p>
+            </div>
+            <a href="/admin/gelirler">Ayrıntı <span>→</span></a>
+        </div>
+        <partial name="_AdminProductRevenue" model="Model.ByProduct" />
+    </section>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>Kategori kullanımı</h2>
+                <p>Hizmetin hangi dalda çalıştığı.</p>
+            </div>
+        </div>
+        @if (Model.Usage.Categories.Count == 0)
+        {
+            <div class="admin-empty">
+                <icon name="squares-four" size="28" />
+                <strong>Kategori yok</strong>
+                <span>Kök kategoriler eklendiğinde kullanım burada görünecek.</span>
+            </div>
+        }
+        else
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Kategori</th>
+                            <th>Öne çıkan ilan</th>
+                            <th>İşleyen hak</th>
+                            <th>Satılan hak</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Usage.Categories)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="admin-listing-title">@row.CategoryName</span>
+                                    <span class="admin-listing-no">@row.CategorySlug</span>
+                                </td>
+                                <td>@Turkish.Number(row.FeaturedListings)</td>
+                                <td>@Turkish.Number(row.ActiveAllowances)</td>
+                                <td>@Turkish.Number(row.SoldAllowances)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+<section class="admin-panel admin-panel-spaced">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Son siparişler</h2>
+            <p>Satıcıların satın aldığı hizmetler.</p>
+        </div>
+        <a href="/admin/siparisler">Tümünü gör <span>→</span></a>
+    </div>
+    <partial name="_AdminOrderTable" model="Model.RecentOrders" />
+</section>
+
+<section class="admin-panel admin-panel-spaced">
+    <div class="admin-panel-head">
+        <div>
+            <h2>ERP durumu</h2>
+            <p>Kesilen faturaların ERP'ye gidiş hâli.</p>
+        </div>
+        <a href="/admin/erp">ERP ekranı <span>→</span></a>
+    </div>
+    <div class="admin-kv-grid">
+        <div>
+            <span>Kuyrukta bekleyen fatura</span>
+            <strong>@Turkish.Number(Model.Erp.PendingInvoices)</strong>
+        </div>
+        <div>
+            <span>Gönderilen fatura</span>
+            <strong>@Turkish.Number(Model.Erp.SentInvoices)</strong>
+        </div>
+        <div>
+            <span>Açılmayı bekleyen cari</span>
+            <strong>@Turkish.Number(Model.Erp.PendingAccounts)</strong>
+        </div>
+        <div>
+            <span>Uç durumu</span>
+            <strong>@(Model.Erp.ClientAvailable ? "Cevap veriyor" : "Bağlı değil")</strong>
+        </div>
+    </div>
+    @if (Model.Erp.SimulateSuccess)
+    {
+        <p class="admin-note admin-note-warning">
+            <icon name="lightbulb" size="16" />
+            ERP benzetimi açık: cari ve faturalar gerçekten gönderilmeden "gönderildi" işaretleniyor.
+            Üretimde <code>Erp:SimulateSuccess</code> false olmalı.
+        </p>
+    }
+</section>

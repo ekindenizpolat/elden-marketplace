@@ -1,0 +1,47 @@
+@model ListingServicesViewModel
+@{
+    ViewData["Title"] = "İlanı öne çıkar";
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="checkout-page">
+    <partial name="_Flash" />
+    <partial name="_TestDurationNotice" />
+
+    <div class="checkout-head">
+        <h3>İlanı öne çıkar</h3>
+        <span class="checkout-note">@Model.ListingTitle</span>
+    </div>
+
+    @if (Model.FeaturedUntil is { } until && until > DateTime.UtcNow)
+    {
+        @* Süre eklenir, sıfırlanmaz — kullanıcı bunu bilerek satın alsın. *@
+        <div class="alert alert-info" role="status">
+            <icon name="lightbulb" size="16" />
+            <div><p>Bu ilanın öne çıkarmasına @Turkish.TimeRemaining(until). Yeni paket sürenin üstüne eklenir.</p></div>
+        </div>
+    }
+
+    <div class="checkout-products">
+        @foreach (var product in Model.Products)
+        {
+            <div class="card elev-sm checkout-product">
+                <div>
+                    <strong>@product.Name</strong>
+                    <p class="checkout-note">@product.Description</p>
+                </div>
+                <div class="checkout-product-price">
+                    <div class="px">@Turkish.Money(product.GrossPrice)</div>
+                    <span class="checkout-note">KDV dahil</span>
+                </div>
+                <form method="post" action="/sepet/ekle">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="code" value="@product.Code" />
+                    <input type="hidden" name="listingId" value="@Model.ListingId" />
+                    <button class="btn btn-primary" type="submit">Sepete ekle</button>
+                </form>
+            </div>
+        }
+    </div>
+</main>

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # Servis testleri gerçek SQL Server'a karşı koşar (EF sorguları, geography tipi ve
+    # Türkçe harmanlama bellek içi sağlayıcıda doğrulanamaz). Bağlantı dizesi
+    # ELDEN_TEST_DB ile verilir; tanımsızsa o testler atlanır.
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Elden!Ci2026"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Elden!Ci2026' -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 30s
+
+    env:
+      ELDEN_TEST_DB: "Server=localhost,1433;Database=EldenTest;User Id=sa;Password=Elden!Ci2026;TrustServerCertificate=True;MultipleActiveResultSets=true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Bağımlılıkları geri yükle
+        run: dotnet restore
+
+      - name: Derle
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Testler
+        run: dotnet test --no-build --configuration Release --verbosity normal

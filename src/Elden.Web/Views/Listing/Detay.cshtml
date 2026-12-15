@@ -1,0 +1,284 @@
+@model ListingDetailDto
+@section Styles {
+    <link rel="stylesheet" href="~/css/create.css" asp-append-version="true" />
+}
+@{
+    ViewData["Title"] = Model.Title;
+
+    // Tasarımda beş küçük görsel var; sonuncusu kalanların sayısını gösteriyor.
+    var thumbCount = Math.Min(Model.ImageCount, 5);
+    var remaining = Model.ImageCount - 5;
+    // Künyesi olan kategoriler (otomobil, telefon) galerinin yanında satır satır künye
+    // gösterir; modellenmemiş kategoriler ilan altındaki ızgarada kalır. Boya/hasar şeması
+    // ayrı koşulda — o yalnızca otomobile ait.
+    var hasPanel = Model.HasSpecPanel;
+}
+
+<partial name="_Nav" model="@("")" />
+
+<nav class="detail-crumbs" aria-label="Kategori yolu">
+    @for (var i = 0; i < Model.Breadcrumb.Count; i++)
+    {
+        var crumb = Model.Breadcrumb[i];
+        <a href="/ara?kategori=@Uri.EscapeDataString(crumb.Slug)">@crumb.Name</a>
+        if (i < Model.Breadcrumb.Count - 1)
+        {
+            <span>›</span>
+        }
+    }
+</nav>
+
+<div class="detail-grid @(hasPanel ? "detail-grid-panel" : "")">
+    <div>
+        @if (hasPanel)
+        {
+            <h2 class="detail-title detail-title-tight">@Model.Title</h2>
+            <div class="detail-meta">
+                @if (Model.IsSold)
+                {
+                    <span class="tag tag-neutral">Satıldı</span>
+                }
+                @if (Model.Condition is { } condition)
+                {
+                    <span class="tag tag-accent">@Turkish.Condition(condition)</span>
+                }
+                <span class="card-meta">
+                    <icon name="map-pin" size="12" />
+                    @Model.District, @Model.City
+                </span>
+                <span class="card-meta">
+                    <icon name="clock" size="12" />
+                    @Turkish.RelativeTime(Model.CreatedAt)
+                </span>
+                <span class="card-meta">
+                    <icon name="eye" size="12" />
+                    @Turkish.Number(Model.ViewCount) görüntülenme
+                </span>
+            </div>
+        }
+
+        <div class="@(hasPanel ? "detail-overview" : "")">
+            <div class="detail-gallery">
+                @if (Model.Photos.Count > 0)
+                {
+                    <img class="detail-hero" src="@Model.Photos[0].DetailUrl" alt="@Model.Title" data-hero />
+
+                    @if (Model.Photos.Count > 1)
+                    {
+                        <div class="detail-thumbs">
+                            @foreach (var photo in Model.Photos.Take(5))
+                            {
+                                <button type="button" class="detail-thumb" data-hero-pick="@photo.DetailUrl"
+                                        data-current="@(photo == Model.Photos[0] ? "true" : null)">
+                                    <img src="@photo.ThumbUrl" alt="" loading="lazy" />
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="ph-img detail-hero">ürün foto — ana görsel</div>
+
+                    @if (thumbCount > 1)
+                    {
+                        <div class="detail-thumbs">
+                            @for (var i = 0; i < thumbCount; i++)
+                            {
+                                var isLast = i == 4 && remaining > 0;
+                                <div class="ph-img" data-current="@(i == 0 ? "true" : null)">
+                                    @(isLast ? $"+{remaining}" : (i + 1).ToString())
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (hasPanel)
+            {
+                <section class="detail-summary" aria-label="İlan ve ürün bilgileri">
+                    <div class="detail-summary-price">
+                        <span>Fiyat</span>
+                        <strong>@Turkish.Money(Model.Price)</strong>
+                    </div>
+                    @if (Model.IsNegotiable && !Model.IsSold)
+                    {
+                        <div class="detail-summary-note">Pazarlık payı var</div>
+                    }
+
+                    <dl class="detail-summary-specs">
+                        @foreach (var spec in Model.Specs)
+                        {
+                            <div class="detail-summary-spec">
+                                <dt>@spec.Label</dt>
+                                <dd>@spec.Value</dd>
+                            </div>
+                        }
+                    </dl>
+                </section>
+            }
+        </div>
+
+        @if (!hasPanel)
+        {
+            <h2 class="detail-title">@Model.Title</h2>
+
+            <div class="detail-meta">
+                @if (Model.IsSold)
+                {
+                    <span class="tag tag-neutral">Satıldı</span>
+                }
+                @if (Model.Condition is { } condition)
+                {
+                    <span class="tag tag-accent">@Turkish.Condition(condition)</span>
+                }
+                <span class="card-meta"><icon name="map-pin" size="12" /> @Model.District, @Model.City</span>
+                <span class="card-meta"><icon name="clock" size="12" /> @Turkish.RelativeTime(Model.CreatedAt)</span>
+                <span class="card-meta"><icon name="eye" size="12" /> @Turkish.Number(Model.ViewCount) görüntülenme</span>
+            </div>
+
+            <dl class="detail-specs">
+                @foreach (var spec in Model.Specs)
+                {
+                    <div class="detail-spec">
+                        <dt>@spec.Label</dt>
+                        <dd>@spec.Value</dd>
+                    </div>
+                }
+            </dl>
+        }
+
+        <h5>Açıklama</h5>
+        <p class="detail-description">@Model.Description</p>
+
+        @if (Model.CarPanels is not null)
+        {
+            <hr class="hr" />
+            <partial name="_CarPanelDiagram" model="Model.CarPanels" />
+        }
+
+        @if (Model.Similar.Count > 0)
+        {
+            <hr class="hr" />
+            <h5 class="similar-heading">Benzer ilanlar</h5>
+            <div class="g4 similar">
+                @foreach (var item in Model.Similar)
+                {
+                    <partial name="_ListingCard" model="item" />
+                }
+            </div>
+        }
+    </div>
+
+    <aside class="detail-aside">
+        <div class="card elev-md" style="padding: 18px; gap: 12px;">
+            @* Satılmış ilan silinmez: bağlantısı elinde olan durumu görsün, benzerlerine gitsin. *@
+            @if (Model.IsSold)
+            {
+                <p class="detail-sold" role="status">
+                    <icon name="check-circle" size="16" />
+                    Bu ilan satıldı. Satıcı ürünü sattığını bildirdi.
+                </p>
+            }
+
+            @if (!hasPanel)
+            {
+                <div class="detail-price">@Turkish.Money(Model.Price)</div>
+                @if (Model.IsNegotiable && !Model.IsSold)
+                {
+                    <div class="detail-price-note">Pazarlık payı var</div>
+                }
+            }
+
+            @if (Model.IsSold)
+            {
+                <a class="btn btn-primary btn-block"
+                   href="/ara?kategori=@Uri.EscapeDataString(Model.Breadcrumb.LastOrDefault()?.Slug ?? "")">
+                    <icon name="magnifying-glass" size="16" />
+                    Benzer ilanlara bak
+                </a>
+            }
+
+            <a class="btn @(Model.IsSold ? "btn-secondary" : "btn-primary") btn-block" href="/mesajlar?ilan=@Model.Id">
+                <icon name="chat-circle-dots" size="16" />
+                Satıcıya mesaj at
+            </a>
+            @* "Numarayı göster" kaldırıldı: iletişim mesajlaşma üzerinden yürüyor, telefon
+               numarası hiçbir yerde paylaşılmıyor. Düğmenin karşılığı da yoktu. *@
+
+            <div class="detail-actions">
+                @{
+                    var favorited = ViewData["FavoriteIds"] is IReadOnlySet<Guid> favorites && favorites.Contains(Model.Id);
+                }
+                <button class="btn btn-secondary" type="button" data-favorite="@Model.Id"
+                        data-favorited="@(favorited ? "true" : "false")" aria-pressed="@(favorited ? "true" : "false")">
+                    <icon name="@(favorited ? "heart-fill" : "heart")" size="16" />
+                    <span data-favorite-label>@(favorited ? "Kaydedildi" : "Kaydet")</span>
+                </button>
+                <button class="btn btn-secondary" type="button" data-share
+                        data-title="@Model.Title">
+                    <icon name="share-network" size="16" />
+                    Paylaş
+                </button>
+            </div>
+
+            @* Şikayet aksiyon değil çıkış yolu: sessiz bir bağlantı, düğme değil.
+               Kendi ilanına şikayet bağlantısı gösterilmez — servis de reddediyor. *@
+            @if (User.Identity?.IsAuthenticated == true && User.UserId() != Model.Seller.Id)
+            {
+                <a class="report-link" href="@($"/sikayet?ilan={Model.Id}&d={Uri.EscapeDataString(Context.Request.Path)}")">
+                    <icon name="warning-circle" size="14" />
+                    Bu ilanı şikayet et
+                </a>
+            }
+        </div>
+
+        <div class="card elev-sm" style="padding: 16px; gap: 12px;">
+            <div class="seller-row">
+                <partial name="_Avatar" model='new AvatarDto(Model.Seller.Initials, Model.Seller.AvatarUrl, "seller-avatar")' />
+                <div>
+                    <div class="seller-name">@Model.Seller.DisplayName</div>
+                    <div class="seller-since">@Turkish.MemberSince(Model.Seller.MemberSince)</div>
+                </div>
+            </div>
+
+            @if (Model.Seller.Rating is { } rating)
+            {
+                <div class="seller-rating">
+                    <span class="seller-stars" aria-hidden="true">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            if (rating >= i)
+                            {
+                                <icon name="star-fill" size="14" />
+                            }
+                            else if (rating >= i - 0.5m)
+                            {
+                                <icon name="star-half-fill" size="14" />
+                            }
+                            else
+                            {
+                                <icon name="circle" size="14" />
+                            }
+                        }
+                    </span>
+                    @rating.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))
+                    <span class="seller-muted">· @Turkish.Number(Model.Seller.ReviewCount) değerlendirme</span>
+                </div>
+            }
+
+            <div class="seller-stats">@Turkish.Number(Model.Seller.ActiveListingCount) ilan yayında</div>
+            <a class="seller-link" href="/satici/@Model.Seller.Id">Tüm ilanlarını gör →</a>
+        </div>
+
+        <div class="card elev-sm" style="padding: 16px; gap: 8px;">
+            <div class="ph-img detail-map">konum haritası</div>
+            <div class="detail-map-note">@Model.District, @Model.City · tam adres mesajla paylaşılır</div>
+        </div>
+
+        <p class="detail-safety">
+            Ödemeyi ürünü görmeden yapma. Şüpheli bir durum varsa <a href="#">ilanı bildir</a>.
+        </p>
+    </aside>
+</div>

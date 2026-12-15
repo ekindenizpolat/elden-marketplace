@@ -1,0 +1,21 @@
+@{
+    // Yönlendirme sonrası tek satırlık geri bildirim. Türü Flash yardımcısı yazar;
+    // eksikse (eski çağrılar) bilgi sayılır — sessiz kalması yanlış onay vermesinden iyi.
+    var message = TempData[Flash.MessageKey] as string;
+    var kind = TempData[Flash.KindKey] as string ?? Flash.Info;
+
+    var (css, icon, role) = kind switch
+    {
+        Flash.Success => ("alert-success", "check-circle", "status"),
+        Flash.Error => ("alert-error", "x", "alert"),
+        _ => ("alert-info", "lightbulb", "status")
+    };
+}
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <div class="alert @css" role="@role">
+        <icon name="@icon" size="16" />
+        <div><p>@message</p></div>
+    </div>
+}

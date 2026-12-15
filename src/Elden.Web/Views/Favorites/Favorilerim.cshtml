@@ -1,0 +1,61 @@
+@model FavoritesResult
+@{
+    ViewData["Title"] = "Favorilerim";
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels">
+    <div class="fav-head">
+        <h3>Favorilerin</h3>
+        <span class="fav-count">
+            @Turkish.Number(Model.TotalCount) ilan@(Model.DroppedCount > 0
+                ? $" · {Turkish.Number(Model.DroppedCount)} tanesinin fiyatı düştü"
+                : "")
+        </span>
+    </div>
+
+    @if (Model.TotalCount == 0)
+    {
+        <p class="results-empty">
+            Henüz favorin yok. Beğendiğin ilanların kalbine dokun — fiyatı düşerse buradan haber veririz.
+        </p>
+    }
+    else
+    {
+        <div class="fav-chips">
+            <a class="tag @(string.IsNullOrEmpty(Model.Filter) ? "tag-accent" : "tag-outline")"
+               href="/favorilerim">Tümü</a>
+            @foreach (var chip in Model.Categories)
+            {
+                <a class="tag @(Model.Filter == chip.Value ? "tag-accent" : "tag-outline")"
+                   href="/favorilerim?f=@chip.Value">@chip.Label</a>
+            }
+            @if (Model.DroppedCount > 0)
+            {
+                <a class="tag @(Model.Filter == "dusenler" ? "tag-accent" : "tag-outline")"
+                   href="/favorilerim?f=dusenler">Fiyatı düşenler</a>
+            }
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="results-empty">Bu süzgece uyan favorin yok.</p>
+        }
+        else
+        {
+            <div class="g3">
+                @foreach (var item in Model.Items)
+                {
+                    <partial name="_FavoriteCard" model="item" />
+                }
+            </div>
+        }
+    }
+        </div>
+    </div>
+</main>

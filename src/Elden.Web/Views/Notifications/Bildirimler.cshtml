@@ -1,0 +1,89 @@
+@model NotificationListViewModel
+@{
+    ViewData["Title"] = "Bildirimler";
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels">
+            <div class="fav-head">
+                <h3>Bildirimler</h3>
+                @if (Model.UnreadCount > 0)
+                {
+                    <span class="fav-count">@Turkish.Number(Model.UnreadCount) okunmamış</span>
+                }
+            </div>
+
+            <partial name="_Flash" />
+
+            <div class="notif-toolbar">
+                <nav class="ml-tabs" aria-label="Bildirim süzgeci">
+                    <a class="ml-tab" href="/bildirimler" aria-current="@(Model.OnlyUnread ? null : "page")">Tümü</a>
+                    <a class="ml-tab" href="/bildirimler?f=okunmamis" aria-current="@(Model.OnlyUnread ? "page" : null)">
+                        Okunmamış (@Turkish.Number(Model.UnreadCount))
+                    </a>
+                </nav>
+
+                @if (Model.UnreadCount > 0)
+                {
+                    <form method="post" action="/bildirimler/okundu">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-secondary" type="submit">Tümünü okundu işaretle</button>
+                    </form>
+                }
+            </div>
+
+            @if (!Model.HasAny)
+            {
+                <p class="results-empty">
+                    @(Model.OnlyUnread
+                        ? "Okunmamış bildirimin yok."
+                        : "Henüz bildirimin yok. Mesaj geldiğinde, favorindeki bir ilanın fiyatı değiştiğinde ya da ilanınla ilgili bir şey olduğunda burada göreceksin.")
+                </p>
+            }
+            else
+            {
+                <ul class="notif-list">
+                    @foreach (var item in Model.Items)
+                    {
+                        <li class="notif-item @(item.IsRead ? null : "is-unread") @(item.IsWarning ? "is-warning" : null)">
+                            @* Bağlantısı olmayan bildirim (ör. hesap askısı) tıklanabilir görünmesin. *@
+                            @if (item.Url is { Length: > 0 })
+                            {
+                                <a class="notif-link" href="/bildirimler/@item.Id">
+                                    <span class="notif-icon"><icon name="@item.Icon" size="18" /></span>
+                                    <span class="notif-body">
+                                        <span class="notif-title">@item.Title</span>
+                                        @if (item.Body is { Length: > 0 })
+                                        {
+                                            <span class="notif-text">@item.Body</span>
+                                        }
+                                        <span class="notif-time">@Turkish.RelativeTime(item.CreatedAt)</span>
+                                    </span>
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="notif-link">
+                                    <span class="notif-icon"><icon name="@item.Icon" size="18" /></span>
+                                    <span class="notif-body">
+                                        <span class="notif-title">@item.Title</span>
+                                        @if (item.Body is { Length: > 0 })
+                                        {
+                                            <span class="notif-text">@item.Body</span>
+                                        }
+                                        <span class="notif-time">@Turkish.RelativeTime(item.CreatedAt)</span>
+                                    </span>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</main>

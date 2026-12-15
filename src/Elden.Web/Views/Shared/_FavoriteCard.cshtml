@@ -1,0 +1,87 @@
+@model FavoriteCardDto
+
+@{
+    var card = Model.Card;
+
+    // Satılmış/süresi dolmuş kart sönük çizilir; tıklayınca benzer ilanlara gider (tasarım notu).
+    var overlay = Model.Status switch
+    {
+        ListingStatus.Satildi => "Satıldı",
+        ListingStatus.SuresiDoldu => "Süresi doldu",
+        _ => null
+    };
+
+    var url = overlay is null
+        ? $"/ilan/{card.Slug}-{card.Id}"
+        : $"/ara?kategori={Model.RootCategorySlug}";
+
+    // Fiyat rozeti: düşüş aksanlı, artış nötr. Yeni değişim kartı aksan çizgisiyle işaretler.
+    var change = Model.PriceChangePercent;
+}
+
+<article class="card elev-sm lc fav-card @(overlay is null ? "" : "lc-sold") @(Model.IsPriceChangeNew ? "fav-card-new" : "")">
+    <div class="lc-media">
+        @if (card.CoverUrl is { } cover)
+        {
+            <img class="lc-cover" src="@cover" alt="" loading="lazy" />
+        }
+        else
+        {
+            <div class="ph-img">ürün foto</div>
+        }
+
+        @if (overlay is not null)
+        {
+            <div class="lc-sold-overlay">@overlay</div>
+        }
+
+        <button type="button" class="fav" data-favorite="@card.Id" data-favorited="true"
+                aria-label="@card.Title ilanını favorilerden çıkar" aria-pressed="true">
+            <icon name="heart-fill" size="16" />
+        </button>
+
+        @if (change is { } percent)
+        {
+            @if (percent < 0)
+            {
+                <span class="tag tag-accent fav-change">
+                    <icon name="arrow-down" size="11" />
+                    %@(-percent) düştü
+                </span>
+            }
+            else if (percent > 0)
+            {
+                <span class="tag tag-neutral fav-change">
+                    <icon name="trend-up" size="11" />
+                    %@percent arttı
+                </span>
+            }
+            else
+            {
+                @* Yuvarlanınca %0'a düşen değişim: yüzde vermek yanıltır. *@
+                <span class="tag tag-neutral fav-change">Fiyat değişti</span>
+            }
+        }
+    </div>
+    <div class="lc-body">
+        <div class="fav-price-row">
+            <div class="px">@Turkish.Money(card.Price)</div>
+            @if (change is not null)
+            {
+                <s class="fav-old">@Turkish.Money(Model.PriceBaseline)</s>
+            }
+        </div>
+        <a class="lc-link tt" href="@url">@card.Title</a>
+        <div class="card-meta">
+            @if (overlay is null)
+            {
+                <icon name="map-pin" size="12" />
+                @($"{card.District}, {card.City}")
+            }
+            else
+            {
+                <text>Benzerlerini gör →</text>
+            }
+        </div>
+    </div>
+</article>

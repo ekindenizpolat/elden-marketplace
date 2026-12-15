@@ -1,0 +1,289 @@
+@model AdminUserDetailViewModel
+@{
+    ViewData["Title"] = Model.User.DisplayName;
+    Layout = "_AdminLayout";
+
+    var now = DateTime.UtcNow;
+
+    string ListingStatusCss(ListingStatus status) => status switch
+    {
+        ListingStatus.Yayinda => "is-collected",
+        ListingStatus.Reddedildi => "is-cancelled",
+        _ => "is-idle"
+    };
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">KULLANICI</span>
+        <h1>@Model.User.DisplayName</h1>
+        <p>
+            @(Model.User.Email ?? "e-posta yok") · @(Model.User.Phone ?? "telefon yok") ·
+            @Model.User.CreatedAt.ToLocalTime().ToString("d MMMM yyyy")'den beri üye
+            @if (Model.City is { Length: > 0 })
+            {
+                <text>· @Model.City @Model.District</text>
+            }
+        </p>
+    </div>
+    <a href="/admin/kullanicilar">← Listeye dön</a>
+</header>
+
+@if (Model.User.Banned)
+{
+    <div class="admin-note admin-note-warning admin-note-standalone">
+        <icon name="lock-key" size="18" />
+        <span>
+            <strong>Hesap askıda.</strong>
+            @Model.User.BanReason
+            (@Turkish.BanDuration(Model.User.BanExpiresAt, now))
+        </span>
+    </div>
+}
+
+<section class="admin-mini-stats">
+    <div><span>İlan</span><strong>@Turkish.Number(Model.User.ListingCount)</strong></div>
+    <div><span>Hakkındaki şikayet</span><strong>@Turkish.Number(Model.User.ReportCount)</strong></div>
+    <div><span>Destek talebi</span><strong>@Turkish.Number(Model.Tickets.Count)</strong></div>
+    <div><span>Askı kaydı</span><strong>@Turkish.Number(Model.Bans.Count)</strong></div>
+</section>
+
+<div class="admin-split-grid">
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>İlanları</h2>
+                <p>Kaldırma ve geri alma İlanlar ekranından yapılır.</p>
+            </div>
+        </div>
+
+        @if (Model.Listings.Count == 0)
+        {
+            <div class="admin-empty"><strong>İlanı yok</strong></div>
+        }
+        else
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Başlık</th>
+                            <th>Fiyat</th>
+                            <th>Görüntülenme</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var listing in Model.Listings)
+                        {
+                            <tr>
+                                <td class="admin-cell-wrap">
+                                    <a class="admin-listing-title" href="@($"/ilan/{listing.Slug}-{listing.Id}")"
+                                       target="_blank" rel="noreferrer">@listing.Title</a>
+                                    @if (listing.ModerationNote is { Length: > 0 } note)
+                                    {
+                                        <span class="admin-line"><small>Gerekçe: @note</small></span>
+                                    }
+                                </td>
+                                <td>@Turkish.Money(listing.Price)</td>
+                                <td>@Turkish.Number(listing.ViewCount)</td>
+                                <td>
+                                    <span class="admin-status @ListingStatusCss(listing.Status)">
+                                        @Turkish.Status(listing.Status)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <div class="admin-side-stack">
+        <section class="admin-panel">
+            <div class="admin-panel-head">
+                <div>
+                    <h2>Hesap askısı</h2>
+                    <p>Sebep kullanıcıya birebir gösterilir. Süre boş bırakılırsa askı süresizdir.</p>
+                </div>
+            </div>
+
+            <div class="admin-form-block">
+                @if (Model.User.Banned)
+                {
+                    <form method="post" action="/admin/kullanicilar/@Model.User.Id/aski-kaldir">
+                        @Html.AntiForgeryToken()
+                        <button class="btn admin-collect" type="submit">Askıyı kaldır</button>
+                    </form>
+                }
+
+                <form class="admin-stack-form" method="post" action="/admin/kullanicilar/@Model.User.Id/aski">
+                    @Html.AntiForgeryToken()
+                    <label class="admin-field">
+                        <span>Sebep (kullanıcı görecek)</span>
+                        <input class="input" type="text" name="Reason" maxlength="500" required
+                               value="@Model.User.BanReason" placeholder="Örn. Tekrar eden sahte ilan" />
+                    </label>
+                    <label class="admin-field">
+                        <span>Süre (gün) — boş bırakırsan süresiz</span>
+                        <input class="input" type="number" name="Days" min="0" max="3650"
+                               placeholder="7" />
+                    </label>
+                    <label class="admin-field">
+                        <span>İç not (yalnızca yönetim görür)</span>
+                        <input class="input" type="text" name="InternalNote" maxlength="1000" />
+                    </label>
+                    <button class="btn admin-login-submit" type="submit">
+                        @(Model.User.Banned ? "Askıyı güncelle" : "Hesabı askıya al")
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="admin-panel admin-panel-spaced">
+            <div class="admin-panel-head">
+                <div>
+                    <h2>Mesaj gönder</h2>
+                    <p>Kullanıcının bildirimlerine düşer. Karşılıklı yazışma için destek talebi kullanılır.</p>
+                </div>
+            </div>
+
+            <div class="admin-form-block">
+                <form class="admin-stack-form" method="post" action="/admin/kullanicilar/@Model.User.Id/mesaj">
+                    @Html.AntiForgeryToken()
+                    <label class="admin-field">
+                        <span>Başlık</span>
+                        <input class="input" type="text" name="Title" maxlength="160" required
+                               placeholder="Örn. İlanın hakkında" />
+                    </label>
+                    <label class="admin-field">
+                        <span>Mesaj</span>
+                        <textarea class="input" name="Body" rows="4" maxlength="600" required></textarea>
+                    </label>
+                    <button class="btn admin-login-submit" type="submit">Gönder</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="admin-panel admin-panel-spaced">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Hakkındaki şikayetler</h2>
+            <p>Kararlar Şikayetler ekranından verilir; burada geçmiş okunur.</p>
+        </div>
+    </div>
+
+    @if (Model.ReportsAbout.Count == 0)
+    {
+        <div class="admin-empty"><strong>Hakkında şikayet yok</strong></div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Sebep</th>
+                        <th>Şikayet eden</th>
+                        <th>İlan</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model.ReportsAbout)
+                    {
+                        <tr>
+                            <td class="admin-cell-wrap">
+                                <strong>@Turkish.Reason(report.Reason)</strong>
+                                @if (report.Description is { Length: > 0 } description)
+                                {
+                                    <span class="admin-line"><small>@description</small></span>
+                                }
+                            </td>
+                            <td>@report.ReporterName</td>
+                            <td>@(report.ListingTitle ?? "—")</td>
+                            <td>@report.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
+                            <td>
+                                <span class="admin-status @(report.IsOpen ? "is-pending" : "is-idle")">
+                                    @Turkish.ReportState(report.Status)
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="admin-panel admin-panel-spaced">
+    <div class="admin-panel-head">
+        <div>
+            <h2>Askı ve işlem geçmişi</h2>
+            <p>Kaldırılan askının kaydı da durur: ikinci karar birincisini bilerek verilir.</p>
+        </div>
+    </div>
+
+    @if (Model.Bans.Count == 0 && Model.Actions.Count == 0)
+    {
+        <div class="admin-empty"><strong>Kayıt yok</strong></div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Ne oldu</th>
+                        <th>Yönetici</th>
+                        <th>Not</th>
+                        <th>Tarih</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ban in Model.Bans)
+                    {
+                        <tr>
+                            <td>
+                                <span class="admin-status @(ban.Active ? "is-cancelled" : "is-idle")">
+                                    @(ban.Active ? "Yürürlükte" : ban.LiftedAt is null ? "Süresi doldu" : "Kaldırıldı")
+                                </span>
+                                <span class="admin-listing-no">
+                                    @(ban.ExpiresAt is null ? "süresiz" : ban.ExpiresAt.Value.ToLocalTime().ToString("d MMM yyyy") + "'e kadar")
+                                </span>
+                            </td>
+                            <td>@ban.BannedBy</td>
+                            <td class="admin-cell-wrap">
+                                <span class="admin-line">@ban.Reason</span>
+                                @if (ban.InternalNote is { Length: > 0 } note)
+                                {
+                                    <span class="admin-line"><small>İç not: @note</small></span>
+                                }
+                            </td>
+                            <td>@ban.BannedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                        </tr>
+                    }
+                    @foreach (var action in Model.Actions)
+                    {
+                        <tr>
+                            <td>@Turkish.ModerationAction(action.Kind)</td>
+                            <td>@action.Admin</td>
+                            <td class="admin-cell-wrap">
+                                <small>@(action.Note ?? "—")</small>
+                                @if (action.ListingTitle is { Length: > 0 } title)
+                                {
+                                    <span class="admin-line"><small>İlan: @title</small></span>
+                                }
+                            </td>
+                            <td>@action.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,194 @@
+@model ProfilViewModel
+@{
+    ViewData["Title"] = "Profilim";
+
+    var profile = Model.Profile;
+    var place = string.IsNullOrWhiteSpace(profile.City)
+        ? null
+        : string.IsNullOrWhiteSpace(profile.District) ? profile.City : $"{profile.District}, {profile.City}";
+
+    var onProfile = Model.Section == ProfileNav.Profile;
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell">
+        <partial name="_ProfileNav" model="Model.Nav" />
+
+        <div class="profile-panels">
+            <partial name="_Flash" />
+
+            @if (onProfile)
+            {
+                <div class="card elev-sm profile-card">
+                    <h3>Profil bilgileri</h3>
+
+                    <partial name="_AuthErrors" />
+
+                    @* Yükleme kendi ucuna gider; alttaki form onu taşımasın diye dışarıda durur. *@
+                    <div class="profile-avatar-row">
+                        <partial name="_Avatar" model='new AvatarDto(profile.Initials, profile.AvatarUrl, "profile-avatar")' />
+                        <div class="profile-avatar-actions">
+                            <div class="profile-avatar-buttons">
+                                <button class="btn btn-secondary" type="button" data-avatar-pick>
+                                    <icon name="camera" size="16" />
+                                    <span data-avatar-pick-label>@(profile.AvatarUrl is null ? "Fotoğraf ekle" : "Fotoğrafı değiştir")</span>
+                                </button>
+                                <button class="btn btn-ghost" type="button" data-avatar-remove
+                                        hidden="@(profile.AvatarUrl is null)">
+                                    Kaldır
+                                </button>
+                            </div>
+                            <p class="profile-hint">Kare bir fotoğraf en iyi görünür. JPEG, PNG ya da WebP, en çok 12 MB.</p>
+                            <p class="profile-avatar-note" data-avatar-note hidden></p>
+                        </div>
+                        <input class="visually-hidden" type="file" accept="image/*" data-avatar-input
+                               aria-label="Profil fotoğrafı seç" />
+                    </div>
+
+                    <form class="profile-form" method="post" action="/profil">
+                        @Html.AntiForgeryToken()
+
+                        <div class="field">
+                            <label for="displayName">Ad soyadı</label>
+                            <input class="input" id="displayName" name="displayName" maxlength="60"
+                                   value="@profile.DisplayName" />
+                            <p class="profile-hint">İlanlarında, mesajlarında ve satıcı profilinde bu ad görünür.</p>
+                        </div>
+
+                        <div class="field">
+                            <label for="bio">Kendini tanıt</label>
+                            <textarea class="input" id="bio" name="bio" rows="3" maxlength="500"
+                                      placeholder="Neler satıyorsun, ne zaman teslim edebilirsin?">@profile.Bio</textarea>
+                        </div>
+
+                        <div class="draft-location-row">
+                            <div class="field">
+                                <label for="city">İl</label>
+                                <select class="input" id="city" name="city" data-city>
+                                    <option value="">İl seç</option>
+                                    @foreach (var province in Model.Provinces)
+                                    {
+                                        <option value="@province.Name" selected="@(province.Name == profile.City)">@province.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="district">İlçe</label>
+                                <select class="input" id="district" name="district" data-district
+                                        disabled="@(string.IsNullOrEmpty(profile.City))">
+                                    <option value="">@(string.IsNullOrEmpty(profile.City) ? "Önce il seç" : "İlçe seç")</option>
+                                    @foreach (var district in Model.Provinces.FirstOrDefault(p => p.Name == profile.City)?.Districts ?? [])
+                                    {
+                                        <option value="@district" selected="@(district == profile.District)">@district</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <script type="application/json" data-districts>
+                            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                                Model.Provinces.ToDictionary(p => p.Name, p => p.Districts)))
+                        </script>
+                        <p class="profile-hint">
+                            Kayıtlı konumun burasıdır: ilan verirken ön dolgu olur, uygulama da
+                            seni burada açar. Üstteki seçiciden başka bir şehre bakman burayı
+                            değiştirmez — o seçim geçicidir. Adresin kimseye görünmez.
+                        </p>
+
+                        <button class="btn btn-primary profile-save" type="submit">Kaydet</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="card elev-sm profile-card">
+                    <h3>Hesap</h3>
+                    <dl class="profile-facts">
+                        <div>
+                            <dt>E-posta</dt>
+                            <dd>
+                                @(profile.Email ?? "—")
+                                @if (profile.Email is not null)
+                                {
+                                    <span class="tag @(profile.EmailVerified ? "tag-accent" : "tag-outline") profile-verify">
+                                        @(profile.EmailVerified ? "Doğrulandı" : "Doğrulanmadı")
+                                    </span>
+                                }
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Telefon</dt>
+                            <dd>
+                                @(profile.Phone ?? "—")
+                                @if (profile.Phone is not null)
+                                {
+                                    <span class="tag @(profile.PhoneVerified ? "tag-accent" : "tag-outline") profile-verify">
+                                        @(profile.PhoneVerified ? "Doğrulandı" : "Doğrulanmadı")
+                                    </span>
+                                }
+                            </dd>
+                        </div>
+                    </dl>
+                    <p class="profile-hint">
+                        E-posta ve telefon değişikliği doğrulama gerektirir — şimdilik destek üzerinden.
+                    </p>
+                </div>
+
+                @* Şifre değiştirme burada biter: oturum açıkken sıfırlama akışına (e-postaya
+                   kod) göndermek gereksizdi, kimlik mevcut şifreyle kanıtlanıyor. *@
+                <div class="card elev-sm profile-card">
+                    <h3>Şifre</h3>
+                    <p class="profile-hint">
+                        Şifreni değiştirdiğinde bu cihaz açık kalır, diğer cihazlardaki oturumların kapanır.
+                    </p>
+
+                    <form class="profile-form" method="post" action="/profil/sifre">
+                        @Html.AntiForgeryToken()
+
+                        <div class="field">
+                            <label for="current-password">Mevcut şifren</label>
+                            <input class="input" id="current-password" name="CurrentPassword"
+                                   type="password" autocomplete="current-password" />
+                        </div>
+                        <div class="field">
+                            <label for="new-password">Yeni şifren</label>
+                            <input class="input" id="new-password" name="NewPassword"
+                                   type="password" autocomplete="new-password" />
+                            <p class="profile-hint">En az 8 karakter, bir rakam ve bir büyük harf.</p>
+                        </div>
+                        <div class="field">
+                            <label for="new-password-confirm">Yeni şifren (tekrar)</label>
+                            <input class="input" id="new-password-confirm" name="NewPasswordConfirm"
+                                   type="password" autocomplete="new-password" />
+                        </div>
+
+                        <button class="btn btn-primary profile-save" type="submit">Şifreyi değiştir</button>
+                    </form>
+
+                    <p class="profile-hint">
+                        Şifreni hatırlamıyorsan <a href="/sifre-sifirla">e-postana kod göndererek</a>
+                        sıfırlayabilirsin.
+                    </p>
+                </div>
+
+                @* İki adımlı giriş zorunlu: her girişte e-postana 6 haneli kod düşer.
+                   Kapatma anahtarı yok — kart yalnızca durumu anlatır. *@
+                <div class="card elev-sm profile-card">
+                    <h3>İki adımlı giriş</h3>
+                    <p class="profile-hint">
+                        Her girişte e-postana 6 haneli bir kod gönderiyoruz; şifreni bilen biri
+                        bile o kod olmadan hesabına giremez. Bu adım tüm hesaplarda zorunlu,
+                        kapatılamıyor.
+                    </p>
+                    <span class="tag tag-accent profile-verify">Zorunlu</span>
+                </div>
+            }
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}

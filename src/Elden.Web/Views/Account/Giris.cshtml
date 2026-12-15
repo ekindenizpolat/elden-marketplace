@@ -1,0 +1,81 @@
+@model Elden.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Giriş yap";
+    Layout = "_AuthLayout";
+}
+
+@* 2a — masaüstünde iki sütun (1fr / 470px), mobilde tek sütun (2d). *@
+<div class="auth-split">
+    <section class="auth-pitch">
+        <partial name="_Brand" />
+
+        <div class="auth-pitch-body">
+            <h2>Bir eşyanın ikinci hayatı burada başlıyor.</h2>
+            <p>Girdiğin anda favorilerin, mesajların ve kayıtlı aramaların yerli yerinde.</p>
+
+            <div class="auth-stats">
+                <div>
+                    <div class="auth-stat-value">2,4 mn</div>
+                    <div class="auth-stat-label">yayında ilan</div>
+                </div>
+                <div>
+                    <div class="auth-stat-value">4 gün</div>
+                    <div class="auth-stat-label">ortalama satış süresi</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ph-img auth-pitch-image" aria-hidden="true"></div>
+    </section>
+
+    <section class="auth-form-side">
+        <div>
+            <h3>Tekrar hoş geldin</h3>
+            <p class="auth-sub">Hesabın yok mu? <a href="/kayit">Hemen oluştur</a></p>
+        </div>
+
+        <partial name="_AuthErrors" />
+        <partial name="_SocialButtons" model="@("devam et")" />
+
+        <div class="auth-divider"><span></span>ya da e-posta ile<span></span></div>
+
+        <form method="post" action="/giris" class="auth-form" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+            <div class="field">
+                <label for="emailOrPhone">E-posta veya telefon</label>
+                <input class="input auth-input" id="emailOrPhone" name="EmailOrPhone" type="text"
+                       value="@Model.EmailOrPhone" autocomplete="username" autofocus
+                       placeholder="zeynep@ornek.com" />
+            </div>
+
+            <div class="field">
+                <label for="password">Şifre</label>
+                <div class="auth-password">
+                    <input class="input auth-input" id="password" name="Password" type="password"
+                           autocomplete="current-password" data-password />
+                    <button type="button" class="auth-eye" data-password-toggle aria-label="Şifreyi göster">
+                        <icon name="eye" size="18" />
+                    </button>
+                </div>
+            </div>
+
+            <div class="auth-row">
+                <label class="radio auth-check">
+                    <input type="checkbox" name="RememberMe" value="true" @(Model.RememberMe ? "checked" : "") />
+                    <span class="dot"></span>
+                    Beni hatırla
+                </label>
+                <a href="/sifre-sifirla">Şifreni mi unuttun?</a>
+            </div>
+
+            <button class="btn btn-primary btn-block auth-submit" type="submit">Giriş yap</button>
+
+            <p class="auth-legal">
+                Devam ederek <a href="#">Kullanım Koşulları</a> ve <a href="#">Gizlilik Politikası</a>'nı
+                kabul etmiş olursun.
+            </p>
+        </form>
+    </section>
+</div>

@@ -1,0 +1,40 @@
+@model Elden.Web.ViewModels.ForgotPasswordViewModel
+@{
+    ViewData["Title"] = "Şifreni mi unuttun?";
+    Layout = "_AuthLayout";
+}
+
+@* 2c, 1. adım — 430px kart. *@
+<div class="auth-center">
+    <div class="card auth-card auth-card-step">
+        <a class="btn btn-ghost auth-back" href="/giris">
+            <icon name="arrow-left" size="16" />
+            Girişe dön
+        </a>
+
+        <div class="auth-step-icon">
+            <icon name="key" size="20" />
+        </div>
+
+        <div class="auth-heading">
+            <h4>Şifreni mi unuttun?</h4>
+            <p class="auth-sub">Olur öyle. Hesabının e-postasını yaz, sıfırlama kodunu gönderelim.</p>
+        </div>
+
+        <partial name="_AuthErrors" />
+
+        <form method="post" action="/sifre-sifirla" class="auth-form" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div class="field">
+                <label for="emailOrPhone">E-posta veya telefon</label>
+                <input class="input auth-input" id="emailOrPhone" name="EmailOrPhone" type="text"
+                       value="@Model.EmailOrPhone" placeholder="zeynep@ornek.com" autocomplete="username" autofocus />
+            </div>
+
+            <button class="btn btn-primary btn-block auth-submit" type="submit">Kod gönder</button>
+        </form>
+
+        <p class="auth-foot">Hesabına erişemiyor musun? <a href="#">Destekle konuş</a></p>
+    </div>
+</div>

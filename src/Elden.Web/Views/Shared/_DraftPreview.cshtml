@@ -1,0 +1,65 @@
+@model DraftStepViewModel
+@{
+    var draft = Model.Draft;
+    var cover = draft.Photos.FirstOrDefault();
+}
+
+@* 1f sağ sütunu: canlı önizleme + fotoğraf ızgarası. *@
+<aside class="draft-aside">
+    <p class="sbh">Önizleme</p>
+
+    <div class="card elev-md lc draft-preview">
+        <div class="lc-media">
+            @if (cover is null)
+            {
+                <div class="ph-img draft-preview-image" data-preview-image>ürün foto 1/@draft.Photos.Count</div>
+            }
+            else
+            {
+                <img class="draft-preview-image" src="@cover.CardUrl" alt="" data-preview-image />
+            }
+
+            @if (draft.Condition is { } condition)
+            {
+                <span class="tag tag-neutral draft-preview-tag" data-preview-condition>
+                    @Turkish.Condition(condition)
+                </span>
+            }
+            else
+            {
+                <span class="tag tag-neutral draft-preview-tag" data-preview-condition hidden></span>
+            }
+        </div>
+        <div class="lc-body">
+            <div class="px" data-preview-price>@(draft.Price > 0 ? Turkish.Money(draft.Price) : "— TL")</div>
+            <div class="tt" data-preview-title>@(draft.Title ?? "Başlık buraya gelecek")</div>
+            <div class="card-meta">
+                <icon name="map-pin" size="12" />
+                <span data-preview-place>@(draft.District ?? "Konum") · şimdi</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="draft-photos" data-photo-grid data-listing-id="@Model.EditingId">
+        @foreach (var photo in draft.Photos)
+        {
+            <figure class="draft-photo" draggable="true" data-photo-id="@photo.Id">
+                @* data-card: sıra değişince önizleme kapağı buradan tazelenir. *@
+                <img src="@photo.ThumbUrl" data-card="@photo.CardUrl" alt="" />
+                <button type="button" class="draft-photo-remove" data-remove-photo="@photo.Id"
+                        aria-label="Fotoğrafı kaldır">
+                    <icon name="x" size="12" />
+                </button>
+            </figure>
+        }
+
+        <button type="button" class="draft-photo-add" data-photo-add aria-label="Fotoğraf ekle">
+            <icon name="plus" size="16" />
+        </button>
+    </div>
+
+    <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-photo-input />
+
+    <p class="draft-hint">İlk fotoğraf kapak olur. Sürükleyerek sırayı değiştirebilirsin.</p>
+    <p class="draft-hint" data-photo-error role="status" aria-live="polite" hidden></p>
+</aside>

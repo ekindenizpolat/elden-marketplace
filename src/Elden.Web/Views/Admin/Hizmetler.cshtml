@@ -1,0 +1,77 @@
+@model AdminCatalogViewModel
+@{
+    ViewData["Title"] = "Hizmetler";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-page-head">
+    <div>
+        <span class="admin-kicker">GELİR KALEMLERİ</span>
+        <h1>Satılan hizmetler</h1>
+        <p>
+            Platformun tek gelir kaynağı bu katalog. Fiyat değişikliği yalnızca bundan
+            sonraki satın almalara işler; kesilmiş faturalar kendi fiyatını taşır.
+        </p>
+    </div>
+</header>
+
+@if (Model.UsesTestDuration)
+{
+    <p class="admin-note admin-note-warning">
+        <icon name="lightbulb" size="16" />
+        Test süresi açık: satın alınan her hizmet gün yerine
+        <strong>@Model.TestDurationMinutes dakika</strong> sürüyor. Paket adları ("7 gün")
+        değişmez. Üretimde <code>Commerce:TestDurationMinutes</code> boş bırakılmalı.
+    </p>
+}
+
+<div class="admin-product-grid">
+    @foreach (var product in Model.Products)
+    {
+        <section class="admin-panel admin-product">
+            <div class="admin-product-head">
+                <div>
+                    <span class="admin-tag @(product.Kind == ServiceKind.EkIlanHakki ? "is-slot" : "is-boost")">
+                        @Turkish.Service(product.Kind)
+                    </span>
+                    <h2>@product.Name</h2>
+                    <p>@product.Description</p>
+                </div>
+                <span class="admin-status @(product.IsActive ? "is-collected" : "is-idle")">
+                    @(product.IsActive ? "Satışta" : "Kapalı")
+                </span>
+            </div>
+
+            <dl class="admin-product-facts">
+                <div><dt>Kod</dt><dd>@product.Code</dd></div>
+                <div><dt>Süre</dt><dd>@product.DurationDays gün</dd></div>
+                <div><dt>KDV dahil</dt><dd>@Turkish.MoneyExact(product.GrossPrice)</dd></div>
+                <div><dt>Satış</dt><dd>@Turkish.Number(product.SoldCount) adet</dd></div>
+                <div><dt>Getirdiği</dt><dd>@Turkish.MoneyExact(product.Gross)</dd></div>
+            </dl>
+
+            <form method="post" action="/admin/hizmetler" class="admin-price-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@product.Id" />
+
+                <div class="field">
+                    <label for="price-@product.Id">Birim fiyat (KDV hariç)</label>
+                    <input class="input" id="price-@product.Id" name="UnitPrice" type="number"
+                           min="0" max="1000000" step="0.01"
+                           value="@product.UnitPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                </div>
+                <div class="field">
+                    <label for="vat-@product.Id">KDV oranı (%)</label>
+                    <input class="input" id="vat-@product.Id" name="VatPercent" type="number"
+                           min="0" max="100" step="0.01"
+                           value="@product.VatPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+                </div>
+                <label class="admin-remember">
+                    <input type="checkbox" name="IsActive" value="true" @(product.IsActive ? "checked" : null) />
+                    <span>Satışta</span>
+                </label>
+                <button class="btn btn-primary" type="submit">Kaydet</button>
+            </form>
+        </section>
+    }
+</div>

@@ -1,0 +1,36 @@
+@model ListingCardDto
+
+@{
+    var url = $"/ilan/{Model.Slug}-{Model.Id}";
+    var place = Model.DistanceKm is { } km
+        ? $"{Model.District} · {Turkish.Distance(km)} · {Turkish.RelativeTime(Model.CreatedAt)}"
+        : $"{Model.District}, {Model.City} · {Turkish.RelativeTime(Model.CreatedAt)}";
+
+    var favorited = ViewData["FavoriteIds"] is IReadOnlySet<Guid> favorites && favorites.Contains(Model.Id);
+}
+
+<article class="card elev-sm lc lc-row">
+    <div class="ph-img">ürün foto</div>
+    <div class="lc-row-body">
+        <div class="lc-row-top">
+            <div class="px">@Turkish.Money(Model.Price)</div>
+            <button type="button" class="fav" style="position: static;" data-favorite="@Model.Id"
+                    data-favorited="@(favorited ? "true" : "false")"
+                    aria-label="@Model.Title @(favorited ? "ilanını favorilerden çıkar" : "ilanını favorilere ekle")"
+                    aria-pressed="@(favorited ? "true" : "false")">
+                <icon name="@(favorited ? "heart-fill" : "heart")" size="16" />
+            </button>
+        </div>
+        <a class="lc-link lc-row-title" href="@url">@Model.Title</a>
+        <div class="lc-row-foot">
+            @if (Model.Condition is { } condition)
+            {
+                <span class="tag tag-neutral">@Turkish.Condition(condition)</span>
+            }
+            <span class="card-meta">
+                <icon name="map-pin" size="12" />
+                @place
+            </span>
+        </div>
+    </div>
+</article>

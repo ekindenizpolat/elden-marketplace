@@ -1,0 +1,136 @@
+@model DraftStepViewModel
+@{
+    ViewData["Title"] = Model.IsEditing ? "İlanı düzenle — fiyat ve konum" : "İlan ver — fiyat ve konum";
+    Layout = "_DraftLayout";
+    ViewData["IlanEditId"] = Model.EditingId;
+
+    var suffix = Model.IsEditing ? $"?ilan={Model.EditingId}" : "";
+    var draft = Model.Draft;
+    var deliveries = new (DeliveryOption Value, string Label)[]
+    {
+        (DeliveryOption.Elden, "Elden teslim"),
+        (DeliveryOption.Kargo, "Kargo"),
+        (DeliveryOption.Ikisi, "İkisi de olur")
+    };
+}
+
+<partial name="_DraftStepper" model="3" />
+
+<form method="post" action="/ilan-ver/fiyat" class="draft-grid" data-draft-form
+      data-draft-endpoint="/ilan-ver/taslak/fiyat" novalidate>
+    @Html.AntiForgeryToken()
+    @if (Model.IsEditing)
+    {
+        <input type="hidden" name="listingId" value="@Model.EditingId" />
+    }
+
+    <div class="draft-main">
+        <h3>Fiyat ve konum</h3>
+        <p class="draft-sub">
+            Platform komisyon almıyor — yazdığın rakam cebinde kalan rakam. Alıcıyla nerede
+            buluşacağınızı da söyle.
+        </p>
+
+        <partial name="_AuthErrors" />
+
+        @* Kota dolduğunda hata metni tek başına çıkmaz; ek hak alma ekranına bir çıkış verilir. *@
+        @if (Model.QuotaBlock is not null)
+        {
+            <div class="draft-quota">
+                <p>Taslağın kayıtlı — hakkı aldıktan sonra buraya dönüp yayına alabilirsin.</p>
+                <a class="btn btn-primary" href="/ilan-hakki">
+                    <icon name="plus" size="16" />
+                    Ek ilan hakkı al
+                </a>
+            </div>
+        }
+
+        <div class="draft-fields">
+            <div class="field">
+                <div class="draft-label-row">
+                    <label for="price">Fiyat</label>
+                    @* Aralık benzer ilanlardan hesaplanır; öneri o aralığın içinden gelir. *@
+                    <button class="btn btn-ghost draft-suggest" type="button" data-suggest="price"
+                            data-endpoint="/ilan-ver/oneri/fiyat">
+                        <icon name="lightbulb" size="15" />
+                        <span data-suggest-label>Fiyat öner</span>
+                    </button>
+                </div>
+                <div class="draft-price-input">
+                    <input class="input" id="price" name="price" type="number" min="1" step="1"
+                           value="@(draft.Price > 0 ? draft.Price.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "")"
+                           data-preview-source="price" autofocus />
+                    <span class="draft-price-suffix">TL</span>
+                </div>
+                <p class="draft-suggest-note" data-suggest-note="price" hidden></p>
+            </div>
+
+            <label class="radio auth-check">
+                <input type="checkbox" name="isNegotiable" value="true" checked="@draft.IsNegotiable" />
+                <span class="dot"></span>
+                Pazarlık payı var
+            </label>
+
+            <div class="field">
+                <label>Teslimat</label>
+                <div class="seg">
+                    @foreach (var delivery in deliveries)
+                    {
+                        <label class="seg-opt">
+                            <input type="radio" name="delivery" value="@((int)delivery.Value)"
+                                   checked="@(draft.Delivery == delivery.Value)" />
+                            @delivery.Label
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="draft-location-row">
+                <div class="field">
+                    <label for="city">İl</label>
+                    <select class="input" id="city" name="city" data-city>
+                        <option value="">İl seç</option>
+                        @foreach (var province in Model.Provinces)
+                        {
+                            <option value="@province.Name" selected="@(province.Name == draft.City)">@province.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="district">İlçe</label>
+                    <select class="input" id="district" name="district" data-district
+                            data-preview-source="district" disabled="@(string.IsNullOrEmpty(draft.City))">
+                        <option value="">@(string.IsNullOrEmpty(draft.City) ? "Önce il seç" : "İlçe seç")</option>
+                        @foreach (var district in Model.Provinces.FirstOrDefault(p => p.Name == draft.City)?.Districts ?? [])
+                        {
+                            <option value="@district" selected="@(district == draft.District)">@district</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            @* İl→ilçe eşlemesi sayfada gömülü; ilçe seçimi ek istek olmadan süzülür. *@
+            <script type="application/json" data-districts>
+                @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    Model.Provinces.ToDictionary(p => p.Name, p => p.Districts)))
+            </script>
+
+            <p class="draft-hint">
+                Tam adresin ilanda görünmez; yalnızca ilçe gösterilir. Adresi mesajlaşırken paylaşırsın.
+            </p>
+        </div>
+
+        <div class="draft-actions">
+            <a class="btn btn-secondary" href="/ilan-ver/detaylar@(suffix)">
+                <icon name="arrow-left" size="16" />
+                Geri
+            </a>
+            <button class="btn btn-primary draft-next" type="submit">
+                <icon name="check" size="16" />
+                @(Model.IsEditing ? "Değişiklikleri kaydet" : "Yayına al")
+            </button>
+        </div>
+    </div>
+
+    <partial name="_DraftPreview" model="Model" />
+</form>

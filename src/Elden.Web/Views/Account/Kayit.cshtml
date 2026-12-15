@@ -1,0 +1,102 @@
+@model Elden.Web.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt ol";
+    Layout = "_AuthLayout";
+}
+
+@* 2b — 520px tek sütun kart, canlı şifre kontrolü. *@
+<div class="auth-center">
+    <div class="card auth-card auth-card-register">
+        <partial name="_Brand" />
+
+        <div class="auth-heading">
+            <h3>Hesabını oluştur</h3>
+            <p class="auth-sub">30 saniye sürer, ilan vermek ücretsiz. Zaten üye misin? <a href="/giris">Giriş yap</a></p>
+        </div>
+
+        <partial name="_AuthErrors" />
+        <partial name="_SocialButtons" model="@("kaydol")" />
+
+        <div class="auth-divider"><span></span>ya da<span></span></div>
+
+        <form method="post" action="/kayit" class="auth-form" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div class="auth-name-row">
+                <div class="field">
+                    <label for="firstName">Ad</label>
+                    <input class="input auth-input" id="firstName" name="FirstName" value="@Model.FirstName"
+                           autocomplete="given-name" autofocus />
+                </div>
+                <div class="field">
+                    <label for="lastName">Soyadı</label>
+                    <input class="input auth-input" id="lastName" name="LastName" value="@Model.LastName"
+                           autocomplete="family-name" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="email">E-posta</label>
+                <div class="auth-password">
+                    <input class="input auth-input" id="email" name="Email" type="email" value="@Model.Email"
+                           autocomplete="email" data-email-check />
+                    <span class="auth-email-state" data-email-state hidden>
+                        <icon name="check-circle" size="18" />
+                    </span>
+                </div>
+                <p class="auth-hint" data-email-message hidden></p>
+            </div>
+
+            <div class="field">
+                <label for="phone">Telefon <span class="auth-label-note">(alıcılar görmez, sen izin verirsen paylaşılır)</span></label>
+                <div class="auth-phone">
+                    <span class="input auth-input auth-phone-code">🇹🇷 +90</span>
+                    <input class="input auth-input" id="phone" name="Phone" type="tel" value="@Model.Phone"
+                           placeholder="5xx xxx xx xx" autocomplete="tel-national" data-phone-mask />
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="newPassword">Şifre</label>
+                <div class="auth-password">
+                    <input class="input auth-input" id="newPassword" name="Password" type="password"
+                           autocomplete="new-password" data-password data-strength-source />
+                    <button type="button" class="auth-eye" data-password-toggle aria-label="Şifreyi göster">
+                        <icon name="eye-slash" size="18" />
+                    </button>
+                </div>
+
+                <div class="auth-strength" data-strength-meter aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+
+                <div class="auth-rules" data-strength-rules>
+                    <span data-rule="length">
+                        <icon name="circle" size="12" />
+                        8+ karakter
+                    </span>
+                    <span data-rule="digit">
+                        <icon name="circle" size="12" />
+                        Bir rakam
+                    </span>
+                    <span data-rule="upper">
+                        <icon name="circle" size="12" />
+                        Bir büyük harf
+                    </span>
+                </div>
+            </div>
+
+            <label class="radio auth-check auth-check-block">
+                <input type="checkbox" name="MarketingOptIn" value="true" @(Model.MarketingOptIn ? "checked" : "") />
+                <span class="dot"></span>
+                <span>Kampanya ve fiyat düşüşü bildirimlerini almak istiyorum.</span>
+            </label>
+
+            <button class="btn btn-primary btn-block auth-submit" type="submit">Hesabı oluştur</button>
+
+            <p class="auth-legal">
+                Kaydolarak <a href="#">Kullanım Koşulları</a> ve <a href="#">Gizlilik Politikası</a>'nı kabul edersin.
+            </p>
+        </form>
+    </div>
+</div>

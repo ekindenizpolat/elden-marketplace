@@ -1,0 +1,622 @@
+@model SearchViewModel
+
+
+@{
+    var conditions = new[]
+    {
+        ListingCondition.Sifir,
+        ListingCondition.SifirAyarinda,
+        ListingCondition.AzKullanilmis,
+        ListingCondition.IyiDurumda,
+        ListingCondition.Yipranmis
+    };
+
+    var facets = Model.Facets;
+    var selected = Model.Category;
+
+    var fuels = new (FuelType Value, string Label)[]
+    {
+        (FuelType.Benzin, "Benzin"),
+        (FuelType.Dizel, "Dizel"),
+        (FuelType.Hibrit, "Hibrit"),
+        (FuelType.Elektrik, "Elektrik")
+    };
+
+    var transmissions = new (TransmissionType Value, string Label)[]
+    {
+        (TransmissionType.Manuel, "Manuel"),
+        (TransmissionType.Otomatik, "Otomatik")
+    };
+
+    // Batarya eşiği tek seçim: kaynakta alt sınır (BatteryPctLow) tutuluyor.
+    var batterySteps = new[] { 80, 85, 90, 95 };
+
+    // O konum çıkarılmış adres. Son konum da kalkarsa seçim açıkça "tüm Türkiye" olur;
+    // yoksa adreste konum kalmayınca kullanıcının kayıtlı konumu geri gelirdi.
+    string RemoveLocationUrl(SearchViewModel model, UserLocation location)
+    {
+        var rest = model.Locations.Where(l => l != location).ToList();
+
+        return SearchUrl.Build(new SearchViewModel
+        {
+            Text = model.Text,
+            CategorySlug = model.CategorySlug,
+            MinPrice = model.MinPrice,
+            MaxPrice = model.MaxPrice,
+            Conditions = [.. model.Conditions],
+            Locations = rest,
+            Nationwide = rest.Count == 0,
+            DistanceKm = rest.Count == 1 ? model.DistanceKm : null,
+            MinSellerRating = model.MinSellerRating,
+            IndividualOnly = model.IndividualOnly,
+            RecentDays = model.RecentDays,
+            Sort = model.Sort,
+            View = model.View,
+            Category = model.Category
+        });
+    }
+}
+
+@* Her değişiklik formu gönderir → URL query güncellenir, geri tuşu ve paylaşım çalışır. *@
+<aside class="filter-sidebar" id="filtreler" data-filter-form>
+    @* Kategori bir form alanı değil, gezinme: kullanıcı köklerden başlayıp dal dal iner,
+       yaprağa varınca o dalın kendi filtreleri formda açılır. Bağlantılar kategoriye özel
+       seçimleri düşürür — bu yüzden formun dışında, kendi bloğunda durur. *@
+    <nav aria-label="Kategori">
+        <p class="sbh">Kategori</p>
+
+        @if (Model.CategoryCurrent is { } currentCategory)
+        {
+            <p class="filter-trail">
+                @foreach (var step in Model.CategoryTrail)
+                {
+                    <a href="@step.Url">@step.Name</a>
+                    <icon name="caret-right" size="9" />
+                }
+                <span class="filter-trail-current">@currentCategory.Name</span>
+            </p>
+        }
+
+        @if (Model.CategoryChildren.Count > 0)
+        {
+            @* Dal sayısı azdır (kökler ve tek seviye alt dallar) — marka listesi gibi kaydırılmaz;
+               kaydırma kutusu satırların taşan tutamağını (negatif kenar boşluğu) kırpardı. *@
+            <div class="sb">
+                @foreach (var branch in Model.CategoryChildren)
+                {
+                    <a class="filter-branch" href="@branch.Url">
+                        <span>@branch.Name</span>
+                        @if (branch.HasChildren)
+                        {
+                            <icon name="caret-right" size="12" />
+                        }
+                    </a>
+                }
+            </div>
+        }
+    </nav>
+
+    <form method="get" action="/ara" data-auto-submit>
+        <input type="hidden" name="q" value="@Model.Text" />
+        <input type="hidden" name="kategori" value="@Model.CategorySlug" />
+        <input type="hidden" name="sirala" value="@((int)Model.Sort)" />
+        @if (Model.View == "liste")
+        {
+            <input type="hidden" name="gorunum" value="liste" />
+        }
+
+        @if (facets.Kind != SearchFacetKind.None)
+        {
+            <div class="filter-category">
+                @* Bileşenlerde seçim akışı Tür → Marka'dır. Diğer kategorilerde marka
+                   ortak bölümde, en üstte gösterilmeye devam eder. *@
+                @if (facets.Brands.Count > 0
+                    && !(facets.Kind == SearchFacetKind.Computer && facets.PartTypes.Count > 0))
+                {
+                    <div>
+                        <p class="sbh">Marka</p>
+                        <div class="sb filter-scroll">
+                            @foreach (var brand in facets.Brands)
+                            {
+                                <label>
+                                    <input type="checkbox" name="marka" value="@brand.Key" data-brand-filter
+                                           checked="@(selected.Brands?.Contains(brand.Key) == true)" />
+                                    <span class="fbox"><icon name="check" size="10" /></span>
+                                    @brand.Name
+                                    <span class="filter-count">@Turkish.Number(brand.Count)</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @* Model listesi yalnızca marka seçiliyken doluyor (otomobil ve telefon aynı):
+                   markasız bir model listesi hem çok uzun olur hem de okunmaz. *@
+                @if (facets.Models.Count > 0)
+                {
+                    <div data-model-filters>
+                        <p class="sbh">Model</p>
+                        <div class="sb filter-scroll">
+                            @foreach (var option in facets.Models)
+                            {
+                                <label>
+                                    <input type="checkbox" name="model" value="@option.Name" data-car-model-filter="@(facets.Kind == SearchFacetKind.Car ? "true" : null)"
+                                           checked="@(selected.Models?.Contains(option.Name) == true)" />
+                                    <span class="fbox"><icon name="check" size="10" /></span>
+                                    @option.Name
+                                    <span class="filter-count">@Turkish.Number(option.Count)</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (facets.Kind == SearchFacetKind.Phone)
+                {
+                    @if (facets.StorageOptions.Count > 0)
+                    {
+                        <div>
+                            <p class="sbh">Depolama</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var size in facets.StorageOptions)
+                                {
+                                    <label>
+                                        <input type="checkbox" name="depolama" value="@size"
+                                               checked="@(selected.StorageGb?.Contains(size) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @Turkish.Storage(size)
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div>
+                        <p class="sbh">Batarya sağlığı</p>
+                        <div class="sb">
+                            <select class="input" name="batarya" aria-label="En az batarya sağlığı">
+                                <option value="">Fark etmez</option>
+                                @foreach (var step in batterySteps)
+                                {
+                                    <option value="@step" selected="@(selected.MinBatteryPct == step)">%@step ve üzeri</option>
+                                }
+                            </select>
+                            <label>
+                                <input type="checkbox" name="5g" value="true" checked="@selected.Only5g" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                5G destekli
+                            </label>
+                        </div>
+                    </div>
+                }
+                else if (facets.Kind == SearchFacetKind.Computer)
+                {
+                    @if (facets.PartTypes.Count > 0)
+                    {
+                        <div>
+                            <p class="sbh">Tür</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var partType in facets.PartTypes)
+                                {
+                                    <label>
+                                        <input type="checkbox" name="bilesenturu" value="@partType.Key"
+                                               checked="@(selected.PartTypes?.Contains(partType.Key) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @partType.Label
+                                        <span class="filter-count">@Turkish.Number(partType.Count)</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (facets.PartTypes.Count > 0 && facets.Brands.Count > 0)
+                    {
+                        <div>
+                            <p class="sbh">Marka</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var brand in facets.Brands)
+                                {
+                                    <label>
+                                        <input type="checkbox" name="marka" value="@brand.Key" data-brand-filter
+                                               checked="@(selected.Brands?.Contains(brand.Key) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @brand.Name
+                                        <span class="filter-count">@Turkish.Number(brand.Count)</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (facets.RamOptions.Count > 0)
+                    {
+                        <div>
+                            <p class="sbh">RAM (Sistem Belleği)</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var size in facets.RamOptions)
+                                {
+                                    <label>
+                                        <input type="checkbox" name="ram" value="@size"
+                                               checked="@(selected.RamGb?.Contains(size) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @size GB
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (facets.ScreenOptions.Count > 0)
+                    {
+                        <div>
+                            <p class="sbh">Ekran Boyutu</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var size in facets.ScreenOptions)
+                                {
+                                    var queryValue = size.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+                                    var label = size.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+                                    <label>
+                                        <input type="checkbox" name="ekran" value="@queryValue"
+                                               checked="@(selected.ScreenInches?.Contains(size) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @label″
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div>
+                        <p class="sbh">Garanti</p>
+                        <div class="sb">
+                            <label>
+                                <input type="checkbox" name="garanti" value="true"
+                                       data-exclusive-group="computer-warranty"
+                                       checked="@(selected.ComputerWarranty == true)" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                Var
+                            </label>
+                            <label>
+                                <input type="checkbox" name="garanti" value="false"
+                                       data-exclusive-group="computer-warranty"
+                                       checked="@(selected.ComputerWarranty == false)" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                Yok
+                            </label>
+                        </div>
+                    </div>
+                }
+                else if (facets.Kind == SearchFacetKind.Car)
+                {
+                    @if (facets.CarSeries.Count > 0)
+                    {
+                        <div data-car-series-filters>
+                            <p class="sbh">Seri</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var option in facets.CarSeries)
+                                {
+                                    <label>
+                                        <input type="checkbox" name="seri" value="@option.Name" data-car-series-filter
+                                               checked="@(selected.CarSeries?.Contains(option.Name) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @option.Name
+                                        <span class="filter-count">@Turkish.Number(option.Count)</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (facets.CarTrims.Count > 0)
+                    {
+                        <div data-car-trim-filters>
+                            <p class="sbh">Donanım</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var option in facets.CarTrims)
+                                {
+                                    <label>
+                                        <input type="checkbox" name="donanim" value="@option.Name"
+                                               checked="@(selected.CarTrims?.Contains(option.Name) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @option.Name
+                                        <span class="filter-count">@Turkish.Number(option.Count)</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div>
+                        <p class="sbh">Model yılı</p>
+                        <div class="filter-price">
+                            <input class="input" type="number" name="yilmin" inputmode="numeric"
+                                   min="@(facets.MinYear ?? 1950)" max="@(facets.MaxYear ?? DateTime.Now.Year)"
+                                   placeholder="@(facets.MinYear?.ToString() ?? "min")" value="@selected.MinYear"
+                                   aria-label="En eski model yılı" />
+                            <input class="input" type="number" name="yilmax" inputmode="numeric"
+                                   min="@(facets.MinYear ?? 1950)" max="@(facets.MaxYear ?? DateTime.Now.Year)"
+                                   placeholder="@(facets.MaxYear?.ToString() ?? "max")" value="@selected.MaxYear"
+                                   aria-label="En yeni model yılı" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="sbh">Kilometre</p>
+                        <div class="filter-price">
+                            <input class="input" type="number" name="kilometremin" min="0" step="1000"
+                                   placeholder="min" value="@selected.MinKm" aria-label="En az kilometre" />
+                            <input class="input" type="number" name="kilometre" min="0" step="1000"
+                                   placeholder="max" value="@selected.MaxKm" aria-label="En fazla kilometre" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="sbh">Yakıt</p>
+                        <div class="sb">
+                            @foreach (var fuel in fuels)
+                            {
+                                <label>
+                                    <input type="checkbox" name="yakit" value="@((int)fuel.Value)"
+                                           checked="@(selected.Fuels?.Contains(fuel.Value) == true)" />
+                                    <span class="fbox"><icon name="check" size="10" /></span>
+                                    @fuel.Label
+                                </label>
+                            }
+                            <label>
+                                <input type="checkbox" name="benzinlpg" value="true" checked="@selected.PetrolLpg" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                Benzin &amp; LPG
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="sbh">Vites</p>
+                        <div class="sb">
+                            @foreach (var transmission in transmissions)
+                            {
+                                <label>
+                                    <input type="checkbox" name="vites" value="@((int)transmission.Value)"
+                                           checked="@(selected.Transmissions?.Contains(transmission.Value) == true)" />
+                                    <span class="fbox"><icon name="check" size="10" /></span>
+                                    @transmission.Label
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    @if (facets.BodyTypes.Count > 0)
+                    {
+                        <div>
+                            <p class="sbh">Kasa tipi</p>
+                            <div class="sb filter-scroll">
+                                @foreach (var bodyType in facets.BodyTypes)
+                                {
+                                    <label>
+                                        <input type="checkbox" name="kasa" value="@bodyType.Name"
+                                               checked="@(selected.BodyTypes?.Contains(bodyType.Name) == true)" />
+                                        <span class="fbox"><icon name="check" size="10" /></span>
+                                        @bodyType.Name
+                                        <span class="filter-count">@Turkish.Number(bodyType.Count)</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div>
+                        <p class="sbh">Plaka türü</p>
+                        <div class="sb">
+                            <label>
+                                <input type="checkbox" name="plaka" value="tr"
+                                       checked="@(selected.PlateTypes?.Contains("tr") == true)" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                TR Plaka
+                            </label>
+                            <label>
+                                <input type="checkbox" name="plaka" value="yabanci"
+                                       checked="@(selected.PlateTypes?.Contains("yabanci") == true)" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                Yabancı Plaka
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="sbh">Ağır hasar kayıtlı</p>
+                        <div class="sb">
+                            <label>
+                                <input type="checkbox" name="agirhasar" value="true"
+                                       data-exclusive-group="heavy-damage"
+                                       checked="@(selected.HeavyDamageRecord == true)" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                Evet
+                            </label>
+                            <label>
+                                <input type="checkbox" name="agirhasar" value="false"
+                                       data-exclusive-group="heavy-damage"
+                                       checked="@(selected.HeavyDamageRecord == false)" />
+                                <span class="fbox"><icon name="check" size="10" /></span>
+                                Hayır
+                            </label>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="filter-note">Kategori seçersen markaya ve o kategoriye özel alanlara göre süzebilirsin.</p>
+        }
+
+        <div>
+            <p class="sbh">Konum</p>
+            <div class="sb">
+                @* Seçili konumlar gizli alan olarak taşınır: form gönderilince hepsi adrese
+                   geri yazılır. Kaldırma bir bağlantıdır (o konum çıkarılmış adres). *@
+                @foreach (var location in Model.Locations)
+                {
+                    <input type="hidden" name="konum" value="@location.ToQueryValue()" />
+                }
+
+                @if (Model.Locations.Count > 0)
+                {
+                    <ul class="filter-places">
+                        @foreach (var location in Model.Locations)
+                        {
+                            <li>
+                                <span>@location.ChipLabel</span>
+                                <a href="@RemoveLocationUrl(Model, location)" aria-label="@location.ChipLabel konumunu kaldır">
+                                    <icon name="x" size="12" />
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="filter-note">Tüm Türkiye. Aşağıdan il ekleyerek daraltabilirsin.</p>
+                }
+
+                @* Ekleme satırı: il (ve istersen ilçe) seç, "Ekle"ye bas. Denetleyici yeni
+                   konumu listeye katıp adresi düzeltir. İlçesiz eklemek ilin tamamı demek. *@
+                <label class="filter-field">
+                    <span class="filter-field-label">İl ekle</span>
+                    <select class="input" name="_il" data-location-city data-location-add aria-label="Eklenecek il">
+                        <option value="">Seç…</option>
+                        @foreach (var province in Model.Provinces)
+                        {
+                            <option value="@province.Name">@province.Name</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="filter-field">
+                    <span class="filter-field-label">İlçe (isteğe bağlı)</span>
+                    <select class="input" name="_ilce" data-location-district data-location-add aria-label="Eklenecek ilçe" disabled>
+                        <option value="">Tüm ilçeler</option>
+                    </select>
+                </label>
+
+                <button class="btn btn-secondary btn-block" type="submit">Konum ekle</button>
+
+                @* Mesafe il merkezinden ölçülür; il seçilmeden ölçülecek merkez yok. *@
+                @if (Model.CanFilterByDistance)
+                {
+                    <label>
+                        <input class="filter-range" type="range" name="km" min="0" max="50" step="1"
+                               value="@(Model.DistanceKm ?? 0)" aria-label="Çevre yarıçapı (km)" />
+                    </label>
+                    <span class="filter-note">
+                        @(Model.DistanceKm is { } km && km > 0
+                            ? $"{Model.SingleLocation?.City} merkezine {km:0.#} km"
+                            : "Mesafe sınırı yok")
+                    </span>
+                }
+                else
+                {
+                    <span class="filter-note">
+                        Mesafe süzgeci tek il seçiliyken çalışır — ölçüm o ilin merkezinden yapılır.
+                    </span>
+                }
+            </div>
+        </div>
+
+        <div>
+            <p class="sbh">Fiyat</p>
+            <div class="filter-price">
+                <input class="input" type="number" name="min" min="0" placeholder="min" value="@Model.MinPrice" aria-label="En düşük fiyat" />
+                <input class="input" type="number" name="max" min="0" placeholder="max" value="@Model.MaxPrice" aria-label="En yüksek fiyat" />
+            </div>
+        </div>
+
+        @if (facets.Kind != SearchFacetKind.Car)
+        {
+            <div>
+                <p class="sbh">Ürün durumu</p>
+                <div class="sb">
+                    @foreach (var condition in conditions)
+                    {
+                        <label>
+                            <input type="checkbox" name="durum" value="@((int)condition)"
+                                   checked="@Model.Conditions.Contains(condition)" />
+                            <span class="fbox"><icon name="check" size="10" /></span>
+                            @Turkish.Condition(condition)
+                        </label>
+                    }
+                </div>
+            </div>
+        }
+
+        <div>
+            <p class="sbh">Satıcı</p>
+            <div class="sb">
+                <label>
+                    <input type="checkbox" name="puan" value="4.5" checked="@(Model.MinSellerRating is not null)" />
+                    <span class="fbox"><icon name="check" size="10" /></span>
+                    4.5+ puanlı satıcılar
+                </label>
+                <label>
+                    <input type="checkbox" name="bireysel" value="true" checked="@Model.IndividualOnly" />
+                    <span class="fbox"><icon name="check" size="10" /></span>
+                    Sadece bireysel
+                </label>
+            </div>
+        </div>
+
+        @if (facets.Colors.Count > 0)
+        {
+            <div>
+                <p class="sbh">Renk</p>
+                <div class="sb filter-scroll">
+                    @foreach (var color in facets.Colors)
+                    {
+                        <label>
+                            <input type="checkbox" name="renk" value="@color.Name"
+                                   checked="@(selected.Colors?.Contains(color.Name) == true)" />
+                            <span class="fbox"><icon name="check" size="10" /></span>
+                            @color.Name
+                            <span class="filter-count">@Turkish.Number(color.Count)</span>
+                        </label>
+                    }
+                </div>
+            </div>
+        }
+
+        <div>
+            <p class="sbh">İlan tarihi</p>
+            <div class="sb">
+                <label>
+                    <input type="radio" name="ilantarihi" value="" checked="@(Model.RecentDays is null)" />
+                    <span class="fbox"><icon name="check" size="10" /></span>
+                    Tümü
+                </label>
+                <label>
+                    <input type="radio" name="ilantarihi" value="1" checked="@(Model.RecentDays == 1)" />
+                    <span class="fbox"><icon name="check" size="10" /></span>
+                    Son 24 saat
+                </label>
+                @foreach (var days in new[] { 3, 7, 15 })
+                {
+                    <label>
+                        <input type="radio" name="ilantarihi" value="@days" checked="@(Model.RecentDays == days)" />
+                        <span class="fbox"><icon name="check" size="10" /></span>
+                        Son @days gün içinde
+                    </label>
+                }
+            </div>
+        </div>
+
+        <noscript>
+            <button class="btn btn-primary btn-block" type="submit">Filtrele</button>
+        </noscript>
+    </form>
+
+    @if (Model.HasAnyFilter)
+    {
+        <a class="btn btn-ghost" href="@SearchUrl.Build(new SearchViewModel { Text = Model.Text, Sort = Model.Sort, View = Model.View })">
+            Filtreleri temizle
+        </a>
+    }
+</aside>

@@ -1,0 +1,73 @@
+@model SupportTicketDetailViewModel
+@{
+    ViewData["Title"] = Model.Ticket.Subject;
+}
+
+<partial name="_Nav" model="@("")" />
+
+<main class="profile-page">
+    <div class="profile-shell profile-shell-wide">
+        <partial name="_ProfileNav" model='ViewData["ProfileNav"]' />
+
+        <div class="profile-panels">
+            <div class="fav-head">
+                <h3>@Model.Ticket.Subject</h3>
+                <span class="fav-count">
+                    @Model.Ticket.Number · @Turkish.Topic(Model.Ticket.Topic) ·
+                    @Turkish.TicketState(Model.Ticket.Status)
+                </span>
+            </div>
+
+            <partial name="_Flash" />
+
+            @if (Model.ListingId is not null && Model.ListingSlug is { Length: > 0 } slug)
+            {
+                <p class="profile-hint">
+                    İlgili ilan:
+                    <a href="@($"/ilan/{slug}-{Model.ListingId}")">@Model.ListingTitle</a>
+                </p>
+            }
+
+            <div class="ticket-thread">
+                @foreach (var message in Model.Messages)
+                {
+                    <article class="ticket-message @(message.FromAdmin ? "is-admin" : null)">
+                        <header>
+                            <strong>@(message.FromAdmin ? message.AuthorName ?? "Yönetim" : "Sen")</strong>
+                            <span>@Turkish.RelativeTime(message.SentAt)</span>
+                        </header>
+                        <p>@message.Body</p>
+                    </article>
+                }
+            </div>
+
+            @if (Model.Ticket.Status == TicketStatus.Kapali)
+            {
+                <p class="profile-hint">
+                    Bu talep kapatıldı. Aynı konuda yazmaya devam edersen talep yeniden açılır.
+                </p>
+            }
+
+            <div class="card profile-card">
+                <form class="profile-form" method="post" action="/destek/@Model.Ticket.Id/yanit">
+                    @Html.AntiForgeryToken()
+                    <label class="field">
+                        <span>Yanıtın</span>
+                        <textarea class="input" name="Body" rows="4" maxlength="4000" required></textarea>
+                    </label>
+                    <div class="ticket-actions">
+                        <button class="btn btn-primary" type="submit">Gönder</button>
+                    </div>
+                </form>
+
+                @if (Model.Ticket.Status != TicketStatus.Kapali)
+                {
+                    <form method="post" action="/destek/@Model.Ticket.Id/kapat">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-secondary" type="submit">Talebi kapat</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</main>

@@ -1,0 +1,100 @@
+@model ProfileNavViewModel
+
+@{
+    // Hesap ekranlarının ortak sol sütunu. Satıcı profili bilerek dışarıda: orası herkese
+    // açık sayfa, hesap alanının bir bölümü değil — oraya gidince sütun da biter.
+    string? Current(string item) => Model.Active == item ? "page" : null;
+}
+
+<aside class="profile-sidebar">
+    <div class="profile-identity">
+        <partial name="_Avatar" model='new AvatarDto(Model.Initials, Model.AvatarUrl, "profile-side-avatar")' />
+        <div class="profile-identity-body">
+            <div class="profile-identity-name">@Model.DisplayName</div>
+            <div class="profile-identity-meta">@Turkish.MemberSince(Model.CreatedAt)</div>
+        </div>
+    </div>
+
+    <nav class="profile-nav" aria-label="Hesabım">
+        <a class="profile-nav-item" href="/profil" aria-current="@Current(ProfileNav.Profile)">
+            <icon name="user" size="17" />
+            <span class="profile-nav-label">Profil bilgileri</span>
+        </a>
+        <a class="profile-nav-item" href="/profil?bolum=hesap" aria-current="@Current(ProfileNav.Account)">
+            <icon name="key" size="17" />
+            <span class="profile-nav-label">Hesap</span>
+        </a>
+
+        <div class="profile-nav-sep" role="presentation"></div>
+
+        <a class="profile-nav-item" href="/ilanlarim" aria-current="@Current(ProfileNav.Listings)">
+            <icon name="images" size="17" />
+            <span class="profile-nav-label">İlanlarım</span>
+            <span class="profile-nav-count">@Turkish.Number(Model.ActiveListingCount)</span>
+        </a>
+        <a class="profile-nav-item" href="/favorilerim" aria-current="@Current(ProfileNav.Favorites)">
+            <icon name="heart" size="17" />
+            <span class="profile-nav-label">Favorilerim</span>
+            @if (Model.FavoritePriceChangeCount > 0)
+            {
+                @* Fiyatı değişen favori varsa sayaç yerine bildirim: kullanıcı sekmeye gelsin. *@
+                <span class="profile-nav-alert">@Turkish.Number(Model.FavoritePriceChangeCount) yeni fiyat</span>
+            }
+            else
+            {
+                <span class="profile-nav-count">@Turkish.Number(Model.FavoriteCount)</span>
+            }
+        </a>
+        <a class="profile-nav-item" href="/mesajlar" aria-current="@Current(ProfileNav.Messages)">
+            <icon name="chat-circle" size="17" />
+            <span class="profile-nav-label">Mesajlarım</span>
+        </a>
+        <a class="profile-nav-item" href="/bildirimler" aria-current="@Current(ProfileNav.Notifications)">
+            <icon name="bell" size="17" />
+            <span class="profile-nav-label">Bildirimler</span>
+            @if (Model.UnreadNotificationCount > 0)
+            {
+                <span class="profile-nav-alert">@Turkish.Number(Model.UnreadNotificationCount) yeni</span>
+            }
+        </a>
+        <a class="profile-nav-item" href="/destek" aria-current="@Current(ProfileNav.Support)">
+            <icon name="lightbulb" size="17" />
+            <span class="profile-nav-label">Destek</span>
+        </a>
+        <a class="profile-nav-item" href="/ilan-hakki" aria-current="@Current(ProfileNav.ListingSlots)">
+            <icon name="plus-circle" size="17" />
+            <span class="profile-nav-label">Ek ilan hakkı</span>
+        </a>
+        <a class="profile-nav-item" href="/siparislerim" aria-current="@Current(ProfileNav.Orders)">
+            @* Sprite'ta "receipt" yok; mevcut setten en yakını "rows" (fiş satırları). *@
+            <icon name="rows" size="17" />
+            <span class="profile-nav-label">Siparişlerim</span>
+        </a>
+        <a class="profile-nav-item" href="/satici/@Model.UserId">
+            <icon name="eye" size="17" />
+            <span class="profile-nav-label">Satıcı profilim</span>
+        </a>
+
+        <div class="profile-nav-sep" role="presentation"></div>
+
+        @* Betik kapalıysa düğme doğrudan çıkış yapar; açıksa onay penceresi araya girer. *@
+        <form method="post" action="/cikis" data-logout-form>
+            @Html.AntiForgeryToken()
+            <button class="profile-nav-item profile-nav-logout" type="submit">
+                <icon name="arrow-right" size="17" />
+                <span class="profile-nav-label">Çıkış yap</span>
+            </button>
+        </form>
+    </nav>
+</aside>
+
+<dialog class="dialog profile-dialog" data-logout-dialog aria-labelledby="cikis-baslik">
+    <p class="dialog-title" id="cikis-baslik">Çıkış yapılsın mı?</p>
+    <p class="dialog-body">
+        Hesabından çıkacaksın. İlanların ve mesajların yerinde kalır, istediğin zaman geri dönebilirsin.
+    </p>
+    <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-logout-cancel>Vazgeç</button>
+        <button class="btn btn-primary" type="button" data-logout-confirm>Çıkış yap</button>
+    </div>
+</dialog>
